@@ -22,4 +22,28 @@ api.interceptors.response.use(
   },
 )
 
+export function login(credentials) {
+  return api.post('/login', credentials)
+}
+
+export function register(data) {
+  return api.post('/register', data)
+}
+
+export function logout() {
+  return api.post('/logout')
+}
+
+export function twoFactorSetup() {
+  return api.post('/2fa/setup')
+}
+
+export function twoFactorVerify(code) {
+  return api.post('/2fa/verify', { code })
+}
+
+export function twoFactorRecovery(recoveryCode) {
+  return api.post('/2fa/recovery', { recovery_code: recoveryCode })
+}
+
 export default api

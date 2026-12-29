@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import { LoadingState } from './components/Feedback'
 
@@ -8,18 +8,41 @@ const Expenses = lazy(() => import('./pages/Expenses'))
 const Purchases = lazy(() => import('./pages/Purchases'))
 const IncomeGoal = lazy(() => import('./pages/IncomeGoal'))
 const Debts = lazy(() => import('./pages/Debts'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const TwoFactorSetup = lazy(() => import('./pages/TwoFactorSetup'))
+const TwoFactorVerify = lazy(() => import('./pages/TwoFactorVerify'))
+
+function RequireAuth() {
+  const [checked, setChecked] = useState(false)
+  const token = localStorage.getItem('compasso_token')
+
+  useEffect(() => {
+    setChecked(true)
+  }, [])
+
+  if (!checked) return <LoadingState label="Verificando a sua sessão…" />
+  if (!token) return <Navigate to="/login" replace />
+  return <Outlet />
+}
 
 export default function App() {
   return (
     <Layout>
       <Suspense fallback={<LoadingState />}>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/gastos" element={<Expenses />} />
-          <Route path="/compras" element={<Purchases />} />
-          <Route path="/renda-meta" element={<IncomeGoal />} />
-          <Route path="/dividas" element={<Debts />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/2fa/setup" element={<TwoFactorSetup />} />
+          <Route path="/2fa/verify" element={<TwoFactorVerify />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="gastos" element={<Expenses />} />
+            <Route path="compras" element={<Purchases />} />
+            <Route path="renda-meta" element={<IncomeGoal />} />
+            <Route path="dividas" element={<Debts />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </Suspense>
     </Layout>
