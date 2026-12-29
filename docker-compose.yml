@@ -1,0 +1,35 @@
+services:
+  api:
+    build: ./api/docker
+    volumes: [ "./api:/var/www/html" ]
+    env_file: [ ./api/.env ]
+    depends_on: [ postgres, redis ]
+  queue:
+    build: ./api/docker
+    command: php artisan queue:work --tries=3
+    volumes: [ "./api:/var/www/html" ]
+    env_file: [ ./api/.env ]
+    depends_on: [ postgres, redis ]
+    profiles: [ queue ]
+  nginx:
+    image: nginx:1.27-alpine
+    ports: [ "${API_PORT:-8000}:80" ]
+    volumes:
+      - ./api:/var/www/html
+      - ./api/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [ api ]
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-compasso}
+      POSTGRES_USER: ${DB_USERNAME:-compasso}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env da raiz}
+    ports: [ "${POSTGRES_PORT:-5434}:5432" ]
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+  redis:
+    image: redis:7-alpine
+  mailpit:
+    image: axllent/mailpit
+    ports: [ "${MAILPIT_PORT:-8026}:8025" ]
+volumes:
+  pgdata:
