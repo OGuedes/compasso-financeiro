@@ -5,7 +5,14 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\Category\CategoryController;
+use App\Http\Controllers\Debt\DebtController;
+use App\Http\Controllers\Expense\ExpenseController;
+use App\Http\Controllers\Income\IncomeController;
+use App\Http\Controllers\Purchase\PurchaseController;
 use App\Http\Controllers\Profile\ProfileController;
+use App\Http\Controllers\SavingsGoal\SavingsGoalController;
+use App\Http\Controllers\Summary\SummaryController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -41,5 +48,37 @@ Route::prefix('v1')->group(function () {
         Route::patch('/profiles/{profile}', [ProfileController::class, 'update']);
         Route::delete('/profiles/{profile}', [ProfileController::class, 'destroy']);
         Route::post('/profiles/{profile}/switch', [ProfileController::class, 'switch']);
+
+        // Funções financeiras migradas do Compasso antigo (escopo por perfil ativo)
+        Route::get('/categories', [CategoryController::class, 'index']);
+        Route::post('/categories', [CategoryController::class, 'store']);
+
+        Route::post('/incomes', [IncomeController::class, 'store']);
+        Route::get('/incomes', [IncomeController::class, 'index']);
+
+        Route::post('/expenses', [ExpenseController::class, 'store']);
+        Route::get('/expenses', [ExpenseController::class, 'index']);
+        Route::put('/expenses/{id}', [ExpenseController::class, 'update']);
+        Route::patch('/expenses/{id}/pay', [ExpenseController::class, 'pay']);
+        Route::delete('/expenses/{id}', [ExpenseController::class, 'destroy']);
+        Route::post('/expenses/copy', [ExpenseController::class, 'copy']);
+        Route::get('/expenses/alerts', [ExpenseController::class, 'alerts']);
+
+        Route::post('/purchases', [PurchaseController::class, 'store']);
+        Route::get('/purchases', [PurchaseController::class, 'index']);
+        Route::put('/purchases/{id}', [PurchaseController::class, 'update']);
+        Route::delete('/purchases/{id}', [PurchaseController::class, 'destroy']);
+
+        Route::get('/savings-goal', [SavingsGoalController::class, 'show']);
+        Route::put('/savings-goal', [SavingsGoalController::class, 'update']);
+
+        Route::get('/summary', [SummaryController::class, 'show']);
+        Route::get('/alerts', [ExpenseController::class, 'alerts']);
+
+        Route::get('/debts', [DebtController::class, 'index']);
+        Route::post('/debts', [DebtController::class, 'store']);
+        Route::put('/debts/{id}', [DebtController::class, 'update']);
+        Route::patch('/debts/{id}/pay-installment', [DebtController::class, 'payInstallment']);
+        Route::delete('/debts/{id}', [DebtController::class, 'destroy']);
     });
 });

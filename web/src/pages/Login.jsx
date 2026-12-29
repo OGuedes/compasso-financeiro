@@ -22,7 +22,13 @@ export default function Login() {
       localStorage.setItem('compasso_2fa_email', email)
       if (token) {
         localStorage.setItem('compasso_token', token)
-        navigate('/')
+        if (requires_2fa) {
+          navigate('/2fa/verify')
+        } else if (!localStorage.getItem('compasso_active_profile')) {
+          navigate('/perfis')
+        } else {
+          navigate('/')
+        }
       } else {
         navigate('/2fa/verify')
       }
