@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\TwoFactorController;
 use App\Http\Controllers\Auth\VerificationController;
+use App\Http\Controllers\Profile\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -31,4 +32,14 @@ Route::prefix('v1')->group(function () {
             'user' => $request->user()->only('id', 'name', 'email', 'two_factor_enabled'),
         ]);
     })->middleware(['auth:sanctum', 'ensure.2fa']);
+
+    // Perfis (PF/PJ) com isolamento por perfil ativo
+    Route::middleware(['auth:sanctum', 'active.profile', 'ensure.2fa', 'log.access'])->group(function () {
+        Route::get('/profiles', [ProfileController::class, 'index']);
+        Route::post('/profiles', [ProfileController::class, 'store']);
+        Route::get('/profiles/{profile}', [ProfileController::class, 'show']);
+        Route::patch('/profiles/{profile}', [ProfileController::class, 'update']);
+        Route::delete('/profiles/{profile}', [ProfileController::class, 'destroy']);
+        Route::post('/profiles/{profile}/switch', [ProfileController::class, 'switch']);
+    });
 });

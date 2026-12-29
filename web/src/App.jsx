@@ -12,6 +12,8 @@ const Login = lazy(() => import('./pages/Login'))
 const Register = lazy(() => import('./pages/Register'))
 const TwoFactorSetup = lazy(() => import('./pages/TwoFactorSetup'))
 const TwoFactorVerify = lazy(() => import('./pages/TwoFactorVerify'))
+const Profiles = lazy(() => import('./pages/Profiles'))
+const CreateProfile = lazy(() => import('./pages/CreateProfile'))
 
 function RequireAuth() {
   const [checked, setChecked] = useState(false)
@@ -41,6 +43,8 @@ export default function App() {
             <Route path="compras" element={<Purchases />} />
             <Route path="renda-meta" element={<IncomeGoal />} />
             <Route path="dividas" element={<Debts />} />
+            <Route path="perfis" element={<Profiles />} />
+            <Route path="perfis/create" element={<CreateProfile />} />
           </Route>
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>

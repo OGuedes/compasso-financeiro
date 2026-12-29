@@ -9,6 +9,8 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('compasso_token')
   if (token) config.headers.Authorization = `Bearer ${token}`
+  const activeProfile = localStorage.getItem('compasso_active_profile')
+  if (activeProfile) config.headers['X-Active-Profile'] = activeProfile
   return config
 })
 

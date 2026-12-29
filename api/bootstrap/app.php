@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'ensure.2fa' => \App\Http\Middleware\EnsureTwoFactor::class,
+            'active.profile' => \App\Http\Middleware\SetActiveProfile::class,
+            'log.access' => \App\Http\Middleware\LogAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
