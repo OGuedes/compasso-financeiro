@@ -118,6 +118,7 @@ Cada etapa é utilizável sozinha e só começa quando a anterior estiver estáv
 | D21b | Vencimento da DAS | Dia `das_due_day` (20) do mês seguinte, guardado na config do ano; sábado/domingo passam para segunda; feriados fora do protótipo | O briefing pede vencimento e a spec não definia | Pergunta ao dono | 2026-12-30 |
 | D22 | Valores fiscais confirmados | Códigos de bens do IR (carro 02/01, apartamento 01/11, casa 01/12, terreno 01/13, ações 03/01, poupança 04/01); salário mínimo 2026 R$ 1.621,00; limite MEI 2026 R$ 81.000,00. Demais valores (2025, % INSS, ICMS/ISS) seguem a confirmar | Estavam marcados "a confirmar" | Confirmação do dono | 2026-12-30 |
 | D23 | Aparelho confiável (T-008) | Após o código 2FA o aparelho fica confiável por 30 dias (opção de recusar); nesse período o login nesse aparelho dispensa o código; só o hash da chave fica no banco; "desconfiar de todos" em DELETE /devices | A spec não dizia o efeito do dispositivo confiável | Pergunta ao dono | 2026-12-30 |
+| D24 | Bancos e DAS sem integração paga até o lançamento | Open Finance (agregadores tipo Pluggy/Belvo) e Integra Contador (Serpro) ficam para depois do lançamento oficial. Até lá o usuário sobe os dados à mão: lançamentos e extratos manuais, guia e comprovante do DAS anexados e marcados como pagos | Integrações exigem contrato pago; o dono não quer custo antes de lançar e testar | Decisão do dono | 2026-12-30 |
 
 ## Dependency Graph & Implementation Order
 
