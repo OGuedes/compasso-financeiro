@@ -350,7 +350,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 
 ## Marco F — Fluxo de IR (bem + dedutível com comprovante) (T-024 a T-027)
 
-### T-024: Tabelas ir_assets, ir_deductibles, ir_income_sources (PROTÓTIPO)
+### T-024: Tabelas ir_assets, ir_deductibles, ir_income_sources (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-010.
 **Arquivos que cria:**
@@ -360,7 +360,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** Pest: colunas criptografadas existem; isolamento por profile_id.
 **Definição de pronto:** tabelas de IR criadas com campos sensíveis criptografados.
 
-### T-025: IR: bens (CRUD) (PROTÓTIPO)
+### T-025: IR: bens (CRUD) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-024, T-022.
 **Arquivos que cria/altera:**
@@ -373,7 +373,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: isolamento (usuário não vê bem de outro perfil).
 **Definição de pronto:** CRUD de bens do IR com código da Receita e comprovante opcional.
 
-### T-026: IR: dedutíveis (CRUD) (PROTÓTIPO)
+### T-026: IR: dedutíveis (CRUD) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-024, T-022.
 **Arquivos que cria/altera:**
@@ -386,7 +386,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: isolamento.
 **Definição de pronto:** CRUD de dedutíveis do IR com CPF/CNPJ do recebedor criptografado.
 
-### T-027: Frontend: telas de IR (bem + dedutível com comprovante) (PROTÓTIPO)
+### T-027: Frontend: telas de IR (bem + dedutível com comprovante) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-025, T-026, T-023.
 **Arquivos que cria/altera:**

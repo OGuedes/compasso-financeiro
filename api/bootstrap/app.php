@@ -39,4 +39,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 'error' => ['message' => 'Dados inválidos.', 'fields' => $e->validator->errors()],
             ], 422);
         });
+
+        // findOrFail fora do perfil ativo cai aqui: 404 sem dizer se o registro existe em outro perfil.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json(['error' => ['message' => 'Registro não encontrado.']], 404);
+            }
+        });
     })->create();

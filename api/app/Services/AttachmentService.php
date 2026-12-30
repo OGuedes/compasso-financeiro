@@ -66,4 +66,35 @@ class AttachmentService
 
         return [$attachment, $contents];
     }
+
+    /**
+     * Vincula um comprovante já enviado ao item recém-salvo. Só aceita anexo do perfil ativo
+     * (global scope) que ainda esteja solto ou já pertença a este mesmo item.
+     */
+    public function linkTo(\Illuminate\Database\Eloquent\Model $item, ?int $attachmentId): void
+    {
+        if ($attachmentId === null) {
+            return;
+        }
+        $type = $item->getMorphClass();
+        $attachment = Attachment::find($attachmentId);
+        $free = $attachment && $attachment->attachable_id === null;
+        $mine = $attachment && $attachment->attachable_type === $type && $attachment->attachable_id === $item->getKey();
+        if (! $free && ! $mine) {
+            throw new HttpException(422, 'Comprovante não encontrado.', ['attachment_id' => ['Comprovante não encontrado.']]);
+        }
+        $attachment->forceFill(['attachable_type' => $type, 'attachable_id' => $item->getKey()])->save();
+    }
+
+    /** Remove os comprovantes do item: o arquivo cifrado e o registro. */
+    public function deleteFor(\Illuminate\Database\Eloquent\Model $item): void
+    {
+        Attachment::where('attachable_type', $item->getMorphClass())
+            ->where('attachable_id', $item->getKey())
+            ->get()
+            ->each(function (Attachment $a) {
+                Storage::disk($a->disk)->delete($a->file_path);
+                $a->delete();
+            });
+    }
 }

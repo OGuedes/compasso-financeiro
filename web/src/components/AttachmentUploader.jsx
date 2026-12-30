@@ -13,7 +13,7 @@ function formatSize(bytes) {
  * Anexa um comprovante (PDF, PNG ou JPG, até 10 MB).
  * Sem attachableId, o arquivo sobe antes e o formulário vincula o id ao salvar o item.
  */
-export default function AttachmentUploader({ value, onChange, attachableType, attachableId, label = 'Comprovante' }) {
+export default function AttachmentUploader({ value, onChange, attachableType, attachableId, label = 'Comprovante', readOnly = false }) {
   const input = useRef(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -48,14 +48,14 @@ export default function AttachmentUploader({ value, onChange, attachableType, at
 
   return (
     <div className="attachment-field">
-      <span className="attachment-label">{label}</span>
+      {label && <span className="attachment-label">{label}</span>}
       {value ? (
         <div className="attachment-chip">
           <Paperclip size={15} />
           <span className="attachment-name" title={value.file_name}>{value.file_name}</span>
           <span className="attachment-size">{formatSize(value.file_size)}</span>
           <button type="button" className="button ghost compact" onClick={handleDownload} aria-label="Baixar comprovante"><Download size={15} /></button>
-          <button type="button" className="button ghost compact" onClick={() => onChange?.(null)} aria-label="Remover comprovante"><X size={15} /></button>
+          {!readOnly && <button type="button" className="button ghost compact" onClick={() => onChange?.(null)} aria-label="Remover comprovante"><X size={15} /></button>}
         </div>
       ) : (
         <button type="button" className="button secondary compact" disabled={busy} onClick={() => input.current?.click()}>

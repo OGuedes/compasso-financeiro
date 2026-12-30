@@ -1,4 +1,4 @@
-import { BarChart3, CalendarDays, CreditCard, HandCoins, Landmark, ReceiptText } from 'lucide-react'
+import { BarChart3, CalendarDays, CreditCard, FileHeart, HandCoins, House, Landmark, ReceiptText } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useMonth } from '../context/MonthContext'
 import { monthLabel } from '../utils/format'
@@ -9,6 +9,8 @@ const navigation = [
   { to: '/compras', label: 'Compras', icon: CreditCard },
   { to: '/renda-meta', label: 'Renda e meta', icon: Landmark },
   { to: '/dividas', label: 'Dívidas', icon: HandCoins },
+  { to: '/ir/bens', label: 'Meus bens', icon: House },
+  { to: '/ir/dedutiveis', label: 'Dedutíveis', icon: FileHeart },
 ]
 
 export default function Layout({ children }) {

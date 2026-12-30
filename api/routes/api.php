@@ -10,6 +10,8 @@ use App\Http\Controllers\Category\CategoryController;
 use App\Http\Controllers\Debt\DebtController;
 use App\Http\Controllers\Expense\ExpenseController;
 use App\Http\Controllers\Income\IncomeController;
+use App\Http\Controllers\Ir\IrAssetController;
+use App\Http\Controllers\Ir\IrDeductibleController;
 use App\Http\Controllers\Purchase\PurchaseController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\SavingsGoal\SavingsGoalController;
@@ -83,6 +85,19 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/attachments', [AttachmentController::class, 'store']);
         Route::get('/attachments/{id}/download', [AttachmentController::class, 'download']);
+
+        // IR: bens e dedutíveis no formato da declaração
+        Route::get('/ir/types', [IrAssetController::class, 'types']);
+        Route::get('/ir/assets', [IrAssetController::class, 'index']);
+        Route::post('/ir/assets', [IrAssetController::class, 'store']);
+        Route::get('/ir/assets/{id}', [IrAssetController::class, 'show'])->whereNumber('id');
+        Route::put('/ir/assets/{id}', [IrAssetController::class, 'update'])->whereNumber('id');
+        Route::delete('/ir/assets/{id}', [IrAssetController::class, 'destroy'])->whereNumber('id');
+        Route::get('/ir/deductibles', [IrDeductibleController::class, 'index']);
+        Route::post('/ir/deductibles', [IrDeductibleController::class, 'store']);
+        Route::get('/ir/deductibles/{id}', [IrDeductibleController::class, 'show'])->whereNumber('id');
+        Route::put('/ir/deductibles/{id}', [IrDeductibleController::class, 'update'])->whereNumber('id');
+        Route::delete('/ir/deductibles/{id}', [IrDeductibleController::class, 'destroy'])->whereNumber('id');
 
         Route::get('/debts', [DebtController::class, 'index']);
         Route::post('/debts', [DebtController::class, 'store']);

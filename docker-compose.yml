@@ -1,11 +1,15 @@
 services:
   api:
-    build: ./api/docker
+    build:
+      context: ./api/docker
+      args: { UID: "${UID:-1000}", GID: "${GID:-1000}" }
     volumes: [ "./api:/var/www/html" ]
     env_file: [ ./api/.env ]
     depends_on: [ postgres, redis ]
   queue:
-    build: ./api/docker
+    build:
+      context: ./api/docker
+      args: { UID: "${UID:-1000}", GID: "${GID:-1000}" }
     command: php artisan queue:work --tries=3
     volumes: [ "./api:/var/www/html" ]
     env_file: [ ./api/.env ]

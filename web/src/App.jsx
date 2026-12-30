@@ -8,6 +8,8 @@ const Expenses = lazy(() => import('./pages/Expenses'))
 const Purchases = lazy(() => import('./pages/Purchases'))
 const IncomeGoal = lazy(() => import('./pages/IncomeGoal'))
 const Debts = lazy(() => import('./pages/Debts'))
+const IrAssets = lazy(() => import('./pages/IrAssets'))
+const IrDeductibles = lazy(() => import('./pages/IrDeductibles'))
 const Login = lazy(() => import('./pages/Login'))
 const Register = lazy(() => import('./pages/Register'))
 const TwoFactorSetup = lazy(() => import('./pages/TwoFactorSetup'))
@@ -43,6 +45,8 @@ export default function App() {
             <Route path="compras" element={<Purchases />} />
             <Route path="renda-meta" element={<IncomeGoal />} />
             <Route path="dividas" element={<Debts />} />
+            <Route path="ir/bens" element={<IrAssets />} />
+            <Route path="ir/dedutiveis" element={<IrDeductibles />} />
             <Route path="perfis" element={<Profiles />} />
             <Route path="perfis/create" element={<CreateProfile />} />
           </Route>
