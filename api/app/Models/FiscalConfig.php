@@ -22,6 +22,23 @@ class FiscalConfig extends Model
 
     public ?int $fallback_for = null;
 
+    /** Pendências dos valores fiscais (usado pelo fiscal:check e pelo painel do master). */
+    public static function healthIssues(): array
+    {
+        $year = (int) now()->year;
+        $issues = [];
+        foreach (now()->month === 12 ? [$year, $year + 1] : [$year] as $y) {
+            $config = static::firstWhere('year', $y);
+            if (! $config) {
+                $issues[] = ['year' => $y, 'kind' => 'missing', 'message' => "Valores fiscais de {$y} não cadastrados (o app está usando os do ano anterior)."];
+            } elseif (! $config->confirmed_at) {
+                $issues[] = ['year' => $y, 'kind' => 'unconfirmed', 'message' => "Valores fiscais de {$y} cadastrados mas não confirmados."];
+            }
+        }
+
+        return $issues;
+    }
+
     protected $table = 'fiscal_config';
 
     protected function casts(): array

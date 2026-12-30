@@ -13,7 +13,8 @@ export default function TwoFactorVerify() {
   const [error, setError] = useState('')
   const [mode, setMode] = useState('code')
   const navigate = useNavigate()
-  const [trust, setTrust] = useState(true)
+  const isAdminLogin = localStorage.getItem('compasso_admin_login') === '1'
+  const [trust, setTrust] = useState(!isAdminLogin)
 
   async function submitCode(event) {
     event.preventDefault()
@@ -23,7 +24,7 @@ export default function TwoFactorVerify() {
       const response = await twoFactorVerify(code.trim(), trust)
       finishTwoFactor(response.data.token, response.data.device_token)
       localStorage.removeItem('compasso_2fa_email')
-      navigate(localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
+      navigate(response.data.is_admin ? '/admin/painel' : localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
     } catch (err) {
       setError(err.userMessage || 'Código inválido.')
     } finally {
@@ -39,7 +40,7 @@ export default function TwoFactorVerify() {
       const response = await twoFactorRecovery(recoveryCode.trim())
       finishTwoFactor(response.data.token, response.data.device_token)
       localStorage.removeItem('compasso_2fa_email')
-      navigate(localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
+      navigate(response.data.is_admin ? '/admin/painel' : localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
     } catch (err) {
       setError(err.userMessage || 'Código de recuperação inválido.')
     } finally {
@@ -71,10 +72,10 @@ export default function TwoFactorVerify() {
                 onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="123456"
               />
-              <label className="check-field" style={{ marginTop: 12 }}>
+              {!isAdminLogin && <label className="check-field" style={{ marginTop: 12 }}>
                 <input type="checkbox" checked={trust} onChange={(e) => setTrust(e.target.checked)} />
                 <span>Confiar neste aparelho por 30 dias</span>
-              </label>
+              </label>}
               <button className="button primary" type="submit" disabled={loading || code.length !== 6} style={{ marginTop: 10 }}>
                 <Phone size={16} /> {loading ? 'Verificando…' : 'Confirmar código'}
               </button>

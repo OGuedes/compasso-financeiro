@@ -20,6 +20,11 @@ class LoginController extends Controller
             ], 401);
         }
 
+        // O master só entra pelo login do admin (GitHub/Google + 2FA).
+        if ($user->is_admin) {
+            return response()->json(['error' => ['message' => 'Use o login do admin.']], 403);
+        }
+
         // Aparelho confiável (T-008): 2FA já confirmado neste aparelho há menos de 30 dias.
         $device = $user->isTwoFactorEnabled() ? $user->validDevice($request->input('device_token')) : null;
         if ($device) {

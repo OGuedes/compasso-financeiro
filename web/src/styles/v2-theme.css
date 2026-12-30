@@ -225,3 +225,39 @@ label, .panel-heading h2, h2, h3 { color: var(--ink); }
 .auth-box > p, .auth-box .auth-foot { text-align: center; color: var(--muted) !important; font-size: var(--fs-xs) !important; margin: 0 !important; }
 .auth-box .text-link { justify-self: center; }
 .notice.fiscal-fallback { background: color-mix(in srgb, var(--c3) 18%, var(--card)); }
+
+/* Administração (D27) */
+.admin-login { display: grid; gap: 12px; }
+.admin-login h1 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xl); margin: 0; }
+.admin-login p { margin: 0; color: var(--muted); }
+.button.oauth { justify-content: center; gap: 10px; background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+.link-muted { text-align: center; color: var(--muted); font-size: var(--fs-sm); }
+.admin-screen { min-height: 100vh; padding: 28px 18px 60px; background: var(--bg); }
+.admin-panel { max-width: 1040px; margin: 0 auto; display: grid; gap: 16px; }
+.admin-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-head h1 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-2xl); }
+.admin-head p { margin: 4px 0 0; color: var(--muted); }
+.admin-card { padding: 20px; display: grid; gap: 12px; }
+.admin-card h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-lg); }
+.admin-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.admin-counts .card { padding: 16px; display: grid; gap: 4px; }
+.admin-counts span { color: var(--muted); font-size: var(--fs-sm); }
+.admin-counts b { font-size: var(--fs-2xl); }
+.admin-notices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.admin-notices li { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c3) 18%, var(--card)); }
+.admin-scroll { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.admin-table th, .admin-table td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.admin-table th { color: var(--muted); font-weight: 600; }
+.admin .ok, .admin-panel .ok { color: var(--accent); display: inline-flex; align-items: center; gap: 4px; }
+.admin-panel .warn { color: var(--down); }
+.link-btn { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+.button.small { padding: 4px 10px; font-size: var(--fs-xs); }
+.fiscal-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end; }
+.fiscal-form label { display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--muted); }
+.fiscal-form .row { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.fiscal-form small, .fiscal-form .err { grid-column: 1 / -1; }
+.fiscal-form .err { color: var(--down); margin: 0; }
+.admin-search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
+.admin-search input { border: 0; background: none; flex: 1; padding: 10px 0; color: inherit; font: inherit; outline: none; }
+@media (max-width: 760px) { .admin-counts, .fiscal-form { grid-template-columns: repeat(2, 1fr); } }

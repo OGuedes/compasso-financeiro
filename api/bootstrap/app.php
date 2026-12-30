@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'ensure.2fa' => \App\Http\Middleware\EnsureTwoFactor::class,
             '2fa.pending' => \App\Http\Middleware\EnsurePendingTwoFactor::class,
+            'ensure.admin' => \App\Http\Middleware\EnsureAdmin::class,
             'profile.pj' => \App\Http\Middleware\EnsurePjProfile::class,
             'active.profile' => \App\Http\Middleware\SetActiveProfile::class,
             'log.access' => \App\Http\Middleware\LogAccess::class,

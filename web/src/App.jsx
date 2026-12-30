@@ -18,6 +18,8 @@ const Login = lazy(() => import('./pages/Login'))
 const Register = lazy(() => import('./pages/Register'))
 const TwoFactorSetup = lazy(() => import('./pages/TwoFactorSetup'))
 const TwoFactorVerify = lazy(() => import('./pages/TwoFactorVerify'))
+const AdminLogin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.AdminLogin })))
+const AdminPanel = lazy(() => import('./pages/Admin').then((m) => ({ default: m.AdminPanel })))
 const Profiles = lazy(() => import('./pages/Profiles'))
 const CreateProfile = lazy(() => import('./pages/CreateProfile'))
 
@@ -58,6 +60,8 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/2fa/setup" element={<TwoFactorSetup />} />
           <Route path="/2fa/verify" element={<TwoFactorVerify />} />
+          <Route path="/admin" element={<AdminLogin />} />
+          <Route path="/admin/painel" element={<AdminPanel />} />
           <Route element={<RequireAuth />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="gastos" element={<Expenses />} />

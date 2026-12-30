@@ -13,7 +13,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'purpose', 'password', 'two_factor_enabled', 'two_factor_secret', 'recovery_codes'])]
+#[Fillable(['name', 'email', 'is_admin', 'purpose', 'password', 'two_factor_enabled', 'two_factor_secret', 'recovery_codes'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'recovery_codes'])]
 class User extends Authenticatable
 {
@@ -34,6 +34,7 @@ class User extends Authenticatable
             'recovery_codes' => 'encrypted',
             'remembers_2fa_until' => 'datetime',
             'two_factor_enabled' => 'boolean',
+            'is_admin' => 'boolean',
         ];
     }
 

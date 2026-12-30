@@ -39,7 +39,7 @@ export default function TwoFactorSetup() {
       const response = await twoFactorVerify(code.trim())
       finishTwoFactor(response.data.token, response.data.device_token)
       localStorage.removeItem('compasso_2fa_email')
-      navigate(localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
+      navigate(response.data.is_admin ? '/admin/painel' : localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
     } catch (err) {
       setError(err.userMessage || 'Código de 6 dígitos inválido.')
     } finally {

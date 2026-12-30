@@ -136,7 +136,8 @@ function AuthShell({ children }) {
 
 export default function Layout({ children }) {
   const { pathname } = useLocation()
-  if (AUTH_PATHS.includes(pathname)) return <AuthShell>{children}</AuthShell>
+  if (AUTH_PATHS.includes(pathname) || pathname === '/admin') return <AuthShell>{children}</AuthShell>
+  if (pathname.startsWith('/admin/')) return <div className="admin-screen">{children}</div>
   return <AppShell>{children}</AppShell>
 }
 

@@ -19,18 +19,7 @@ class FiscalCheck extends Command
 
     public function handle(): int
     {
-        $year = (int) now()->year;
-        $years = now()->month === 12 ? [$year, $year + 1] : [$year];
-        $issues = [];
-
-        foreach ($years as $y) {
-            $config = FiscalConfig::firstWhere('year', $y);
-            if (! $config) {
-                $issues[] = "Valores fiscais de {$y} não cadastrados (o app está usando os do ano anterior).";
-            } elseif (! $config->confirmed_at) {
-                $issues[] = "Valores fiscais de {$y} cadastrados mas não confirmados.";
-            }
-        }
+        $issues = array_column(FiscalConfig::healthIssues(), 'message');
 
         foreach ($issues as $issue) {
             logger()->warning("[fiscal:check] {$issue}");

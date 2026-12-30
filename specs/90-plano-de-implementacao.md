@@ -525,7 +525,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - T-104: Apps Android/Windows como cascas online — etapa 1.11 (apenas web no protótipo).
 - T-105: Cobrança/planos — etapa 4.
 - T-106: CI, deploy VPS — fora do protótipo.
-- T-107: Admin master (D26) — painel com avisos do sistema (ex.: `fiscal:check`), edição e confirmação dos valores fiscais por ano, lista e conferência de usuários. Antes de construir: definir com o dono o que ele pode ver dos dados financeiros (LGPD), registro de acessos e proteção da conta.
+- T-107: Admin master — **primeira versão feita (D27)**: login GitHub/Google + 2FA, avisos, valores fiscais, lista de usuários e registro de ações. Falta: tela do registro de ações, e decidir com o dono se algum dia o master abre dados de um usuário (exigiria consentimento e termos de uso).
 
 ---
 

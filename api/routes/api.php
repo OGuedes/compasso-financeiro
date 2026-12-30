@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Attachment\AttachmentController;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Auth\DeviceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -43,6 +45,22 @@ Route::prefix('v1')->group(function () {
         Route::post('/setup', [TwoFactorController::class, 'setup']);
         Route::post('/verify', [TwoFactorController::class, 'verify']);
         Route::post('/recovery', [TwoFactorController::class, 'recovery']);
+    });
+
+    // Usuário master (D27): login com GitHub/Google + 2FA; painel sem dados financeiros.
+    Route::prefix('admin')->group(function () {
+        Route::get('/auth/{provider}/redirect', [AdminAuthController::class, 'redirect'])->middleware('throttle:10,1');
+        Route::get('/auth/{provider}/callback', [AdminAuthController::class, 'callback'])->middleware('throttle:10,1');
+        Route::post('/auth/exchange', [AdminAuthController::class, 'exchange'])->middleware('throttle:10,1');
+
+        Route::middleware(['auth:sanctum', 'ensure.2fa', 'ensure.admin', 'throttle:60,1'])->group(function () {
+            Route::get('/overview', [AdminController::class, 'overview']);
+            Route::get('/users', [AdminController::class, 'users']);
+            Route::get('/fiscal', [AdminController::class, 'fiscalIndex']);
+            Route::put('/fiscal/{year}', [AdminController::class, 'fiscalUpdate'])->whereNumber('year');
+            Route::post('/fiscal/{year}/confirm', [AdminController::class, 'fiscalConfirm'])->whereNumber('year');
+            Route::get('/audit', [AdminController::class, 'audit']);
+        });
     });
 
     // Aparelhos confiáveis (T-008)

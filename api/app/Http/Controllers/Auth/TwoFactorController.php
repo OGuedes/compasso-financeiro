@@ -67,7 +67,8 @@ class TwoFactorController extends Controller
         }
 
         // Por padrão o aparelho passa a ser confiável por 30 dias; o usuário pode recusar.
-        $deviceToken = $request->boolean('trust_device', true)
+        // Master nunca tem aparelho confiável (D27).
+        $deviceToken = ! $user->is_admin && $request->boolean('trust_device', true)
             ? Device::trust($user, $request->input('device_name') ?? $request->userAgent())
             : null;
 
@@ -75,6 +76,7 @@ class TwoFactorController extends Controller
             'token' => $this->upgradeToken($request, $user),
             'requires_2fa' => false,
             'device_token' => $deviceToken,
+            'is_admin' => (bool) $user->is_admin,
             'trusted_days' => $deviceToken ? Device::TRUST_DAYS : null,
             'message' => $firstActivation ? '2FA ativado com sucesso. Guarde os códigos de recuperação.' : null,
         ]);
@@ -111,6 +113,7 @@ class TwoFactorController extends Controller
         return response()->json([
             'token' => $this->upgradeToken($request, $user),
             'requires_2fa' => false,
+            'is_admin' => (bool) $user->is_admin,
             'message' => 'Acesso autorizado por código de recuperação. Esse código não vale mais.',
         ]);
     }
