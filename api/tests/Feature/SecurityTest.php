@@ -161,3 +161,20 @@ it('acesso após revogação: perfil desativado ou excluído não mostra mais da
     forget();
     $this->withHeaders($a)->getJson('/api/v1/summary')->assertUnauthorized();
 });
+
+it('CORS só libera a origem do site', function () {
+    config(['cors.allowed_origins' => ['https://app.exemplo.com']]);
+
+    // O serviço de CORS guarda a configuração na primeira requisição: uma por teste.
+    // Com uma origem só, o cabeçalho sempre traz a origem do site; o navegador bloqueia as outras.
+    $origin = $this->withHeaders(['Origin' => 'https://malicioso.exemplo'])->getJson('/api/v1/health')
+        ->headers->get('Access-Control-Allow-Origin');
+    expect($origin)->not->toBe('https://malicioso.exemplo')->not->toBe('*');
+});
+
+it('CORS responde à origem do site', function () {
+    config(['cors.allowed_origins' => ['https://app.exemplo.com']]);
+
+    $this->withHeaders(['Origin' => 'https://app.exemplo.com'])->getJson('/api/v1/health')
+        ->assertHeader('Access-Control-Allow-Origin', 'https://app.exemplo.com');
+});

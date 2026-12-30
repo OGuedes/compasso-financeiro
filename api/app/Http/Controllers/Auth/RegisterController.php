@@ -28,13 +28,19 @@ class RegisterController extends Controller
         $hash = hash('sha256', $user->email . $user->id . config('app.key'));
         $verifyUrl = rtrim(config('app.url'), '/') . "/api/v1/email/verify/{$user->id}/{$hash}";
 
-        Mail::raw(
-            "Olá, {$user->name}! Verifique o seu e-mail no Compasso: {$verifyUrl}",
-            function ($message) use ($user) {
-                $message->to($user->email)
-                    ->subject('Compasso - verifique o seu e-mail');
-            }
-        );
+        // Falha no serviço de e-mail não pode derrubar o cadastro: a conta já existe e o app
+        // funciona sem a verificação. Fica no log para corrigir o envio.
+        try {
+            Mail::raw(
+                "Olá, {$user->name}! Verifique o seu e-mail no Compasso: {$verifyUrl}",
+                function ($message) use ($user) {
+                    $message->to($user->email)
+                        ->subject('Compasso - verifique o seu e-mail');
+                }
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         return response()->json([
             'user' => [

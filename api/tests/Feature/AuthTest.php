@@ -206,3 +206,10 @@ it('cadastro com e-mail já existente responde 409', function () {
     $this->postJson('/api/v1/register', ['name' => 'Outra', 'email' => 'Repetido@example.com', 'password' => 'senha1234', 'password_confirmation' => 'senha1234', 'accept_terms' => true])
         ->assertStatus(409)->assertJsonPath('error.message', 'Este e-mail já está cadastrado.');
 });
+
+it('cadastro conclui mesmo se o e-mail de verificação falhar', function () {
+    Illuminate\Support\Facades\Mail::shouldReceive('raw')->andThrow(new RuntimeException('SMTP fora do ar'));
+
+    $this->postJson('/api/v1/register', ['name' => 'Bia', 'email' => 'bia@example.com', 'password' => 'senha1234', 'accept_terms' => true])
+        ->assertCreated();
+});

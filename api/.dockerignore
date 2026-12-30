@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+!.env.production.example
+vendor
+node_modules
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+storage/app/public/*
+tests
+.phpunit.result.cache
+docker

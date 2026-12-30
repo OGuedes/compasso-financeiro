@@ -1,0 +1,94 @@
+# Produção (T-106). No servidor:
+#   cp .env.production.example .env.production        (domínio, senha do banco)
+#   cp api/.env.production.example api/.env.production (chaves do app, e-mail, OAuth)
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Guia completo: docs/deploy.md
+x-api: &api
+  build:
+    context: ./api
+    dockerfile: ../deploy/api.Dockerfile
+    target: app
+  image: compasso-api:prod
+  env_file: [ ./api/.env.production ]
+  environment:
+    DB_HOST: postgres
+    DB_DATABASE: ${DB_DATABASE:-compasso}
+    DB_USERNAME: ${DB_USERNAME:-compasso}
+    DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env.production}
+    REDIS_HOST: redis
+  volumes: [ "storage:/var/www/html/storage/app" ]
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  api:
+    <<: *api
+    environment:
+      DB_HOST: postgres
+      DB_DATABASE: ${DB_DATABASE:-compasso}
+      DB_USERNAME: ${DB_USERNAME:-compasso}
+      DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env.production}
+      REDIS_HOST: redis
+      RUN_MIGRATIONS: "true"
+
+  # Agendador: fiscal:check (08h) e accounts:purge (03h).
+  scheduler:
+    <<: *api
+    command: [ "php", "artisan", "schedule:work" ]
+    depends_on: [ api ]
+
+  queue:
+    <<: *api
+    command: [ "php", "artisan", "queue:work", "--tries=3", "--max-time=3600" ]
+    depends_on: [ api ]
+
+  nginx:
+    build:
+      context: ./api
+      dockerfile: ../deploy/api.Dockerfile
+      target: web
+    image: compasso-nginx:prod
+    restart: unless-stopped
+    depends_on: [ api ]
+
+  caddy:
+    build:
+      context: ./web
+      dockerfile: ../deploy/web.Dockerfile
+    image: compasso-web:prod
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?defina SITE_ADDRESS no .env.production}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes: [ "caddy_data:/data", "caddy_config:/config" ]
+    restart: unless-stopped
+    depends_on: [ nginx ]
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-compasso}
+      POSTGRES_USER: ${DB_USERNAME:-compasso}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env.production}
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: [ "redis-server", "--appendonly", "yes" ]
+    volumes: [ "redisdata:/data" ]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  storage:
+  caddy_data:
+  caddy_config:

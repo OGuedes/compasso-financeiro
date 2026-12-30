@@ -2,3 +2,5 @@
 node_modules/
 web/dist/
 .DS_Store
+.env.production
+backups/

@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Em produção a API só é alcançada pelo Caddy/nginx da rede interna do Docker:
+        // confia nos cabeçalhos X-Forwarded-* para ver o IP real (limites e registro de acessos).
+        $middleware->trustProxies(at: '*');
         $middleware->alias([
             'ensure.2fa' => \App\Http\Middleware\EnsureTwoFactor::class,
             '2fa.pending' => \App\Http\Middleware\EnsurePendingTwoFactor::class,

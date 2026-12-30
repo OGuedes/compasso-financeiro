@@ -36,18 +36,18 @@ Cuidados:
 
 ## Caminho B: servidor de teste na internet (recomendado antes de convidar mais gente)
 
-É a tarefa T-106. Para fazer, preciso que você decida:
+É a tarefa T-106. **O servidor já está preparado: siga `docs/deploy.md`.** Você só precisa escolher:
 
 1. **Onde hospedar:** uma VPS (ex.: Hetzner, DigitalOcean, Contabo, Hostinger VPS, Oracle Cloud gratuita). Com 2 GB de RAM já dá para começar.
 2. **Domínio:** um provisório (ex.: um subdomínio de um domínio seu) ou o definitivo, depois de escolher o nome.
 3. **E-mail:** um serviço de envio (ex.: Resend, Brevo, Amazon SES; todos têm plano gratuito) ou o SMTP de um e-mail que você já tenha.
 
-Com isso eu preparo:
+Já vem pronto:
 - `docker compose` de produção com HTTPS automático (Caddy), Postgres, Redis e o agendador (para `fiscal:check` e `accounts:purge`).
 - `APP_ENV=production`, `APP_DEBUG=false`, CORS só para o domínio do site e cabeçalhos de segurança.
 - Backup diário do banco e dos comprovantes.
 - CI no GitHub rodando os testes a cada push.
-- Os apps OAuth do admin com o domínio novo.
+- Falta só você adicionar o domínio novo nos apps OAuth do admin (passo 3 do docs/deploy.md).
 
 ## Antes do lançamento oficial (usuários reais)
 
