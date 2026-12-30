@@ -499,7 +499,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 
 ## Marco I — Testes de segurança e isolamento (T-035)
 
-### T-035: Testes de segurança obrigatórios (PROTÓTIPO)
+### T-035: Testes de segurança obrigatórios (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-007 a T-034.
 **Arquivos que cria:**
