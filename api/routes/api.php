@@ -25,18 +25,19 @@ Route::prefix('v1')->group(function () {
         ->middleware('signed')->name('attachments.file');
 
     // Autenticação (sem autenticação prévia)
-    Route::post('/register', [RegisterController::class, 'store']);
-    Route::post('/login', [LoginController::class, 'store']);
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:3,1');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:5,1');
     Route::post('/logout', [LogoutController::class, 'destroy'])->middleware('auth:sanctum');
 
     // Verificação de e-mail
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify']);
 
     // 2FA
-    Route::post('/2fa/setup', [TwoFactorController::class, 'setup'])
-        ->middleware(['auth:sanctum', 'ensure.2fa']);
-    Route::post('/2fa/verify', [TwoFactorController::class, 'verify']);
-    Route::post('/2fa/recovery', [TwoFactorController::class, 'recovery']);
+    Route::middleware(['auth:sanctum', '2fa.pending', 'throttle:5,1'])->prefix('2fa')->group(function () {
+        Route::post('/setup', [TwoFactorController::class, 'setup']);
+        Route::post('/verify', [TwoFactorController::class, 'verify']);
+        Route::post('/recovery', [TwoFactorController::class, 'recovery']);
+    });
 
     // Usuário autenticado (exige 2FA completado)
     Route::get('/me', function (Request $request) {
@@ -46,7 +47,7 @@ Route::prefix('v1')->group(function () {
     })->middleware(['auth:sanctum', 'ensure.2fa']);
 
     // Perfis (PF/PJ) com isolamento por perfil ativo
-    Route::middleware(['auth:sanctum', 'active.profile', 'ensure.2fa', 'log.access'])->group(function () {
+    Route::middleware(['auth:sanctum', 'ensure.2fa', 'throttle:60,1', 'active.profile', 'log.access'])->group(function () {
         Route::get('/profiles', [ProfileController::class, 'index']);
         Route::post('/profiles', [ProfileController::class, 'store']);
         Route::get('/profiles/{profile}', [ProfileController::class, 'show']);

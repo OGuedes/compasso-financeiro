@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { User, Plus, ArrowLeft, RotateCw, ShieldCheck } from 'lucide-react'
-import api, { logout } from '../services/api'
+import api, { clearSession, logout } from '../services/api'
 import PageHeader from '../components/PageHeader'
 import { ErrorState, LoadingState } from '../components/Feedback'
 
@@ -26,8 +26,7 @@ export default function Profiles() {
     setSaving({ [profile.id]: true })
     setError('')
     try {
-      const response = await api.post(`/profiles/${profile.id}/switch`)
-      localStorage.setItem('compasso_token', response.data.token)
+      await api.post(`/profiles/${profile.id}/switch`)
       localStorage.setItem('compasso_active_profile', profile.id)
       navigate('/')
     } catch (err) {
@@ -41,7 +40,7 @@ export default function Profiles() {
     try {
       await logout()
     } catch (_) {}
-    localStorage.removeItem('compasso_token')
+    clearSession()
     localStorage.removeItem('compasso_active_profile')
     navigate('/login')
   }

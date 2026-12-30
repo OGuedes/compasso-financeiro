@@ -106,13 +106,9 @@ class ProfileController extends Controller
     {
         $this->authorize('switch', $profile);
 
-        $request->session()->put('active_profile_id', $profile->id);
-
-        $token = $request->user()->createToken('api')->plainTextToken;
-
+        // O perfil ativo vai no cabeçalho X-Active-Profile; trocar de perfil não emite token novo.
         return response()->json([
             'profile' => $profile->load('tool'),
-            'token' => $token,
             'message' => 'Perfil ativo alterado.',
         ]);
     }

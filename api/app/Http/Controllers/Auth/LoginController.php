@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Support\TwoFactorTokens;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
@@ -19,31 +20,11 @@ class LoginController extends Controller
             ], 401);
         }
 
-        if ($user->isTwoFactorEnabled()) {
-            $request->session()->put('2fa_pending_user_id', $user->id);
-            $request->session()->put('2fa_pending_email', $user->email);
-
-            return response()->json([
-                'requires_2fa' => true,
-                'two_factor_enabled' => true,
-                'email' => $user->email,
-            ], 200);
-        }
-
-        $this->issueAuthenticatedResponse($request, $user);
-
+        // A senha sozinha nunca libera o sistema: o token só serve para a segunda etapa.
         return response()->json([
-            'token' => $request->session()->get('api_token'),
-            'requires_2fa' => false,
+            'token' => TwoFactorTokens::issuePending($user),
+            'requires_2fa' => true,
             'two_factor_enabled' => $user->isTwoFactorEnabled(),
         ], 200);
-    }
-
-    protected function issueAuthenticatedResponse($request, $user): void
-    {
-        $token = $user->createToken('api')->plainTextToken;
-        $request->session()->put('api_token', $token);
-        $request->session()->put('two_factor_verified', true);
-        $request->session()->put('two_factor_verified_at', now()->toISOString());
     }
 }

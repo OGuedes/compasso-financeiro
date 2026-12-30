@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Support\TwoFactorTokens;
+use Laravel\Sanctum\PersonalAccessToken;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 it('cadastra um usuário com e-mail não verificado', function () {
@@ -48,177 +51,149 @@ it('rejeita login com senha incorreta', function () {
     ])->assertStatus(401);
 });
 
-it('faz login sem 2FA e retorna token', function () {
-    $user = User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
 
-    $response = $this->postJson('/api/v1/login', [
-        'email' => 'maria@example.com',
-        'password' => 'senha1234',
-    ]);
+/** Faz cada requisição como se fosse nova (o guard do Sanctum guarda o usuário entre chamadas no teste). */
+function asToken($test, string $token)
+{
+    app('auth')->forgetGuards();
 
-    $response->assertStatus(200)
-        ->assertJson(['requires_2fa' => false, 'two_factor_enabled' => false])
-        ->assertJsonStructure(['token']);
+    return $test->withHeaders(['Authorization' => "Bearer {$token}"]);
+}
+
+function loginAs($test, string $email = 'maria@example.com', string $password = 'senha1234'): array
+{
+    app('auth')->forgetGuards();
+
+    return $test->postJson('/api/v1/login', compact('email', 'password'))->assertOk()->json();
+}
+
+it('login com senha certa devolve só um token provisório, mesmo sem 2FA configurado', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+
+    $login = loginAs($this);
+
+    expect($login['requires_2fa'])->toBeTrue()
+        ->and($login['two_factor_enabled'])->toBeFalse();
+
+    $stored = PersonalAccessToken::findToken($login['token']);
+    expect($stored->abilities)->toBe([TwoFactorTokens::PENDING])
+        ->and($stored->expires_at)->not->toBeNull();
 });
 
-it('configura o 2FA e gera QR code, chave e códigos de recuperação', function () {
-    $user = User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+it('token provisório não abre nenhuma rota protegida (2FA não pode ser pulado)', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+    $token = loginAs($this)['token'];
 
-    $token = $user->createToken('api')->plainTextToken;
-
-    $this->withHeader('Authorization', "Bearer {$token}")
-        ->postJson('/api/v1/2fa/setup')
-        ->assertStatus(200)
-        ->assertJsonStructure([
-            'qr_code_uri',
-            'secret_key',
-            'recovery_codes',
-            'message',
-        ])
-        ->assertJsonCount(8, 'recovery_codes');
+    asToken($this, $token)->getJson('/api/v1/me')->assertStatus(403);
+    asToken($this, $token)->getJson('/api/v1/profiles')->assertStatus(403);
+    asToken($this, $token)->postJson('/api/v1/profiles', ['type' => 'pf', 'name' => 'Pessoal'])->assertStatus(403);
 });
 
-it('ativa o 2FA ao confirmar o código do app autenticador', function () {
-    $user = User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
-    $token = $user->createToken('api')->plainTextToken;
+it('token completo não serve para as rotas da segunda etapa', function () {
+    $user = User::factory()->create();
 
-    $setup = $this->withHeader('Authorization', "Bearer {$token}")
-        ->postJson('/api/v1/2fa/setup')
-        ->assertStatus(200)
+    asToken($this, fullToken($user))->postJson('/api/v1/2fa/verify', ['code' => '123456'])->assertStatus(401);
+});
+
+it('fluxo completo: senha, configurar 2FA, confirmar código e só então acessar', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+    $pending = loginAs($this)['token'];
+
+    $setup = asToken($this, $pending)->postJson('/api/v1/2fa/setup')
+        ->assertOk()
+        ->assertJsonStructure(['qr_code_uri', 'secret_key', 'recovery_codes'])
         ->json();
+    expect($setup['recovery_codes'])->toHaveCount(8);
 
-    $google2fa = app('pragmarx.google2fa');
-    $otp = $google2fa->getCurrentOtp($setup['secret_key']);
+    // Antes de confirmar, o 2FA ainda não está ativo.
+    expect(User::first()->two_factor_enabled)->toBeFalse();
 
-    $this->withHeader('Authorization', "Bearer {$token}")
-        ->postJson('/api/v1/2fa/verify', ['code' => $otp])
-        ->assertStatus(200)
-        ->assertJson(['message' => '2FA ativado com sucesso. Guarde os códigos de recuperação.']);
+    asToken($this, $pending)->postJson('/api/v1/2fa/verify', ['code' => '000000'])->assertStatus(401);
 
-    $this->assertDatabaseHas('users', [
-        'id' => $user->id,
-        'two_factor_enabled' => true,
-    ]);
+    $verified = asToken($this, $pending)->postJson('/api/v1/2fa/verify', ['code' => totp($setup['secret_key'])])
+        ->assertOk()->json();
+
+    expect(User::first()->two_factor_enabled)->toBeTrue();
+    expect(PersonalAccessToken::findToken($pending))->toBeNull(); // provisório foi trocado
+
+    asToken($this, $verified['token'])->getJson('/api/v1/me')->assertOk()->assertJsonPath('user.email', 'maria@example.com');
 });
 
-it('exige 2FA no login quando o usuário já o ativou', function () {
-    $user = User::factory()->create([
-        'email' => 'maria@example.com',
-        'password' => Hash::make('senha1234'),
-        'two_factor_enabled' => true,
-        'two_factor_secret' => 'MFRGGZDFM4T3Q2NJ', // chave fixa para teste
-    ]);
+it('segredo e códigos de recuperação ficam protegidos no banco', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+    $setup = asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/setup')->json();
 
-    $response = $this->postJson('/api/v1/login', [
-        'email' => 'maria@example.com',
-        'password' => 'senha1234',
-    ]);
-
-    $response->assertStatus(200)
-        ->assertJson(['requires_2fa' => true, 'two_factor_enabled' => true])
-        ->assertJsonMissing(['token']);
+    $row = DB::table('users')->first();
+    expect($row->two_factor_secret)->not->toContain($setup['secret_key']);
+    foreach ($setup['recovery_codes'] as $code) {
+        expect($row->recovery_codes)->not->toContain($code);
+    }
 });
 
-it('libera o token apenas após verificar o 2FA no login', function () {
-    $google2fa = app('pragmarx.google2fa');
-    $user = User::factory()->create([
-        'email' => 'maria@example.com',
-        'password' => Hash::make('senha1234'),
-        'two_factor_enabled' => true,
-        'two_factor_secret' => $google2fa->generateSecretKey(),
-    ]);
+it('usuário com 2FA ativo precisa do código a cada login', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+    $setup = asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/setup')->json();
+    asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/verify', ['code' => totp($setup['secret_key'])])->assertOk();
 
-    $this->postJson('/api/v1/login', [
-        'email' => 'maria@example.com',
-        'password' => 'senha1234',
-    ])->assertStatus(200)->assertJson(['requires_2fa' => true]);
+    $login = loginAs($this);
+    expect($login['requires_2fa'])->toBeTrue()->and($login['two_factor_enabled'])->toBeTrue();
+    asToken($this, $login['token'])->getJson('/api/v1/me')->assertStatus(403);
 
-    $otp = $google2fa->getCurrentOtp($user->two_factor_secret);
-
-    $response = $this->postJson('/api/v1/2fa/verify', ['code' => $otp]);
-    $response->assertStatus(200)->assertJsonStructure(['token']);
+    // Não dá para refazer o setup (trocar o segredo) só com a senha.
+    asToken($this, $login['token'])->postJson('/api/v1/2fa/setup')->assertStatus(409);
 });
 
-it('não permite acessar rota protegida sem completar o 2FA', function () {
-    $google2fa = app('pragmarx.google2fa');
-    $user = User::factory()->create([
-        'email' => 'maria@example.com',
-        'password' => Hash::make('senha1234'),
-        'two_factor_enabled' => true,
-        'two_factor_secret' => $google2fa->generateSecretKey(),
-    ]);
+it('o mesmo código TOTP não pode ser usado duas vezes', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+    $setup = asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/setup')->json();
+    $code = totp($setup['secret_key']);
+    asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/verify', compact('code'))->assertOk();
 
-    // Login sem completar o 2FA: não há token válido de sessão 2FA
-    $token = $user->createToken('api')->plainTextToken;
-
-    $this->withHeader('Authorization', "Bearer {$token}")
-        ->getJson('/api/v1/me')
-        ->assertStatus(403)
-        ->assertJson(['error' => ['message' => 'A segunda etapa (2FA) é obrigatória. Complete a verificação para continuar.']]);
+    asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/verify', compact('code'))->assertStatus(401);
 });
 
-it('permite acessar rota protegida após completar o 2FA', function () {
-    $google2fa = app('pragmarx.google2fa');
-    $user = User::factory()->create([
-        'email' => 'maria@example.com',
-        'password' => Hash::make('senha1234'),
-        'two_factor_enabled' => true,
-        'two_factor_secret' => $google2fa->generateSecretKey(),
-    ]);
+it('código de recuperação libera uma vez e depois deixa de valer', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+    $setup = asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/setup')->json();
+    asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/verify', ['code' => totp($setup['secret_key'])])->assertOk();
+    $recovery = $setup['recovery_codes'][0];
 
-    $this->postJson('/api/v1/login', [
-        'email' => 'maria@example.com',
-        'password' => 'senha1234',
-    ]);
+    $ok = asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/recovery', ['recovery_code' => $recovery])->assertOk()->json();
+    asToken($this, $ok['token'])->getJson('/api/v1/me')->assertOk();
 
-    $otp = $google2fa->getCurrentOtp($user->two_factor_secret);
-    $verify = $this->postJson('/api/v1/2fa/verify', ['code' => $otp])
-        ->assertStatus(200)
-        ->json();
-
-    $this->withHeader('Authorization', "Bearer {$verify['token']}")
-        ->getJson('/api/v1/me')
-        ->assertStatus(200)
-        ->assertJson(['user' => ['email' => 'maria@example.com']]);
+    $this->travel(2)->minutes(); // sai da janela do limite de 5 tentativas/min da segunda etapa
+    asToken($this, loginAs($this)['token'])->postJson('/api/v1/2fa/recovery', ['recovery_code' => $recovery])->assertStatus(401);
 });
 
-it('autoriza acesso usando um código de recuperação', function () {
-    $google2fa = app('pragmarx.google2fa');
-    $recoveryCodes = ['abc123def', 'fed321cba'];
-    $user = User::factory()->create([
-        'email' => 'maria@example.com',
-        'password' => Hash::make('senha1234'),
-        'two_factor_enabled' => true,
-        'two_factor_secret' => $google2fa->generateSecretKey(),
-        'recovery_codes' => json_encode($recoveryCodes),
-    ]);
+it('código de recuperação não ativa um 2FA que nunca foi confirmado', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+    $pending = loginAs($this)['token'];
+    $setup = asToken($this, $pending)->postJson('/api/v1/2fa/setup')->json();
 
-    $this->postJson('/api/v1/login', [
-        'email' => 'maria@example.com',
-        'password' => 'senha1234',
-    ])->assertStatus(200)->assertJson(['requires_2fa' => true]);
-
-    $response = $this->postJson('/api/v1/2fa/recovery', ['recovery_code' => 'abc123def']);
-    $response->assertStatus(200)->assertJsonStructure(['token']);
-
-    // código de recuperação é de uso único (removido do banco)
-    $user->refresh();
-    $codes = json_decode($user->recovery_codes, true) ?? [];
-    $this->assertCount(1, $codes);
-    $this->assertNotContains('abc123def', $codes);
-    // sessão de 2FA já foi limpa, então nova tentativa não tem pendência
-    $this->postJson('/api/v1/2fa/recovery', ['recovery_code' => 'abc123def'])
-        ->assertStatus(400);
+    asToken($this, $pending)->postJson('/api/v1/2fa/recovery', ['recovery_code' => $setup['recovery_codes'][0]])->assertStatus(409);
 });
 
-it('desloga o usuário e revoga o token', function () {
-    $user = User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
-    $token = $user->createToken('api')->plainTextToken;
+it('token provisório expira em 10 minutos', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+    $pending = loginAs($this)['token'];
 
-    $this->withHeader('Authorization', "Bearer {$token}")
-        ->postJson('/api/v1/logout')
-        ->assertStatus(204);
+    $this->travel(11)->minutes();
+    asToken($this, $pending)->postJson('/api/v1/2fa/setup')->assertStatus(401);
+});
 
-    // token revogado: não há mais tokens pessoais do usuário
-    $this->assertDatabaseCount('personal_access_tokens', 0);
+it('limita tentativas de login a 5 por minuto', function () {
+    User::factory()->create(['email' => 'maria@example.com', 'password' => Hash::make('senha1234')]);
+
+    foreach (range(1, 5) as $i) {
+        $this->postJson('/api/v1/login', ['email' => 'maria@example.com', 'password' => 'errada'])->assertStatus(401);
+    }
+    $this->postJson('/api/v1/login', ['email' => 'maria@example.com', 'password' => 'senha1234'])->assertStatus(429);
+});
+
+it('logout revoga o token', function () {
+    $user = User::factory()->create();
+    $token = fullToken($user);
+
+    asToken($this, $token)->postJson('/api/v1/logout')->assertNoContent();
+    asToken($this, $token)->getJson('/api/v1/me')->assertStatus(401);
 });

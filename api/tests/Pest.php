@@ -44,7 +44,19 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/** Usuário que já passou pelo 2FA: token completo, como depois de /2fa/verify. */
+function fullToken(App\Models\User $user): string
 {
-    // ..
+    $user->forceFill([
+        'two_factor_secret' => app('pragmarx.google2fa')->generateSecretKey(),
+        'two_factor_enabled' => true,
+    ])->save();
+
+    return App\Support\TwoFactorTokens::issueFull($user);
+}
+
+/** Código TOTP válido agora para o segredo informado. */
+function totp(string $secret): string
+{
+    return app('pragmarx.google2fa')->getCurrentOtp($secret);
 }

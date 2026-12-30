@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Phone, Download, AlertCircle, Check, ArrowLeft, RotateCw } from 'lucide-react'
-import { twoFactorSetup, twoFactorVerify } from '../services/api'
+import QRCode from 'qrcode'
+import { finishTwoFactor, twoFactorSetup, twoFactorVerify } from '../services/api'
 import PageHeader from '../components/PageHeader'
 import { ErrorState, LoadingState } from '../components/Feedback'
 
@@ -11,11 +12,16 @@ export default function TwoFactorSetup() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [code, setCode] = useState('')
+  const [qrImage, setQrImage] = useState('')
   const navigate = useNavigate()
 
   useEffect(() => {
     twoFactorSetup()
-      .then((response) => setData(response.data))
+      .then(async (response) => {
+        setData(response.data)
+        // QR gerado no próprio navegador: o segredo do 2FA nunca sai para outro site.
+        setQrImage(await QRCode.toDataURL(response.data.qr_code_uri, { width: 260, margin: 2 }))
+      })
       .catch((err) => setError(err.userMessage || 'Não foi possível iniciar o 2FA.'))
       .finally(() => setLoading(false))
   }, [])
@@ -23,8 +29,7 @@ export default function TwoFactorSetup() {
   if (loading) return <LoadingState label="Preparando o 2FA…" />
   if (error) return <ErrorState message={error} onRetry={() => window.location.reload()} />
 
-  const { qr_code_uri, secret_key, recovery_codes } = data
-  const qrImage = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(qr_code_uri)}&size=260x260&margin=24`
+  const { secret_key, recovery_codes } = data
 
   async function confirm(event) {
     event.preventDefault()
@@ -32,8 +37,9 @@ export default function TwoFactorSetup() {
     setError('')
     try {
       const response = await twoFactorVerify(code.trim())
-      localStorage.setItem('compasso_token', response.data.token)
-      navigate('/')
+      finishTwoFactor(response.data.token)
+      localStorage.removeItem('compasso_2fa_email')
+      navigate(localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
     } catch (err) {
       setError(err.userMessage || 'Código de 6 dígitos inválido.')
     } finally {
@@ -53,7 +59,7 @@ export default function TwoFactorSetup() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 22, alignItems: 'start', marginBottom: 22 }}>
           <div style={{ border: '1px solid #d8d9cf', borderRadius: 15, padding: 14, background: '#fffdf8' }}>
             <p style={{ margin: 0, fontSize: '0.68rem', color: '#66766f', fontWeight: 750 }}>Digitalize o QR code</p>
-            <img src={qrImage} alt="QR code do 2FA" style={{ width: '100%', height: 'auto', borderRadius: 10, display: 'block', margin: '8px 0' }} />
+            {qrImage && <img src={qrImage} alt="QR code do 2FA" style={{ width: '100%', height: 'auto', borderRadius: 10, display: 'block', margin: '8px 0' }} />}
             <button className="button ghost compact" style={{ marginTop: 8, width: '100%' }} onClick={() => window.location.reload()}>
               <RotateCw size={14} /> Gerar outro
             </button>

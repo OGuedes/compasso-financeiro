@@ -1,5 +1,25 @@
 import axios from 'axios'
 
+export const FULL_TOKEN = 'compasso_token'
+export const PENDING_TOKEN = 'compasso_pending_token'
+
+/** Depois da senha: guarda só o token provisório (não abre o sistema). */
+export function startPendingSession(token) {
+  localStorage.removeItem(FULL_TOKEN)
+  localStorage.setItem(PENDING_TOKEN, token)
+}
+
+/** Depois do código 2FA: troca o provisório pelo completo. */
+export function finishTwoFactor(token) {
+  localStorage.removeItem(PENDING_TOKEN)
+  localStorage.setItem(FULL_TOKEN, token)
+}
+
+export function clearSession() {
+  localStorage.removeItem(PENDING_TOKEN)
+  localStorage.removeItem(FULL_TOKEN)
+}
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1',
   timeout: 10000,
@@ -7,7 +27,9 @@ const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('compasso_token')
+  // Rotas /2fa usam o token provisório do login; o resto, o token completo.
+  const key = config.url?.startsWith('/2fa/') ? PENDING_TOKEN : FULL_TOKEN
+  const token = localStorage.getItem(key)
   if (token) config.headers.Authorization = `Bearer ${token}`
   const activeProfile = localStorage.getItem('compasso_active_profile')
   if (activeProfile) config.headers['X-Active-Profile'] = activeProfile

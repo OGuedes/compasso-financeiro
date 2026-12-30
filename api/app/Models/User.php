@@ -33,6 +33,7 @@ class User extends Authenticatable
             'two_factor_secret' => 'encrypted',
             'recovery_codes' => 'encrypted',
             'remembers_2fa_until' => 'datetime',
+            'two_factor_enabled' => 'boolean',
         ];
     }
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Mail, Lock, AlertCircle, ArrowLeft } from 'lucide-react'
-import { login } from '../services/api'
+import { login, startPendingSession } from '../services/api'
 import PageHeader from '../components/PageHeader'
 import { ErrorState } from '../components/Feedback'
 
@@ -17,21 +17,10 @@ export default function Login() {
     setLoading(true)
     setError('')
     try {
-      const response = await login({ email, password })
-      const { token, requires_2fa } = response.data
+      const { data } = await login({ email, password })
+      startPendingSession(data.token)
       localStorage.setItem('compasso_2fa_email', email)
-      if (token) {
-        localStorage.setItem('compasso_token', token)
-        if (requires_2fa) {
-          navigate('/2fa/verify')
-        } else if (!localStorage.getItem('compasso_active_profile')) {
-          navigate('/perfis')
-        } else {
-          navigate('/')
-        }
-      } else {
-        navigate('/2fa/verify')
-      }
+      navigate(data.two_factor_enabled ? '/2fa/verify' : '/2fa/setup')
     } catch (requestError) {
       setError(requestError.userMessage || 'Não foi possível entrar.')
     } finally {

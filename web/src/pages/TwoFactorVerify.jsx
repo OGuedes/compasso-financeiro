@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Phone, AlertCircle, Key, ArrowLeft } from 'lucide-react'
-import { twoFactorVerify, twoFactorRecovery } from '../services/api'
+import { twoFactorVerify, twoFactorRecovery, finishTwoFactor } from '../services/api'
 import PageHeader from '../components/PageHeader'
 import { ErrorState } from '../components/Feedback'
 
@@ -20,9 +20,9 @@ export default function TwoFactorVerify() {
     setError('')
     try {
       const response = await twoFactorVerify(code.trim())
-      localStorage.setItem('compasso_token', response.data.token)
+      finishTwoFactor(response.data.token)
       localStorage.removeItem('compasso_2fa_email')
-      navigate('/')
+      navigate(localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
     } catch (err) {
       setError(err.userMessage || 'Código inválido.')
     } finally {
@@ -36,9 +36,9 @@ export default function TwoFactorVerify() {
     setError('')
     try {
       const response = await twoFactorRecovery(recoveryCode.trim())
-      localStorage.setItem('compasso_token', response.data.token)
+      finishTwoFactor(response.data.token)
       localStorage.removeItem('compasso_2fa_email')
-      navigate('/')
+      navigate(localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
     } catch (err) {
       setError(err.userMessage || 'Código de recuperação inválido.')
     } finally {

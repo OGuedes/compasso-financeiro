@@ -4,150 +4,118 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\TwoFactorTokens;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
+/** Todas as rotas exigem o token provisório do login (middleware 2fa.pending). */
 class TwoFactorController extends Controller
 {
+    private const RECOVERY_CODES = 8;
+
     public function setup(Request $request)
     {
         $user = $request->user();
 
         if ($user->isTwoFactorEnabled()) {
-            return response()->json([
-                'error' => ['message' => 'O 2FA já está ativado.'],
-            ], 400);
+            return response()->json(['error' => ['message' => 'O 2FA já está ativado.']], 409);
         }
 
         $google2fa = app('pragmarx.google2fa');
         $secret = $google2fa->generateSecretKey();
         $recoveryCodes = $this->generateRecoveryCodes();
-        $qrCodeUri = $google2fa->getQRCodeUrl('Compasso', $user->email, $secret);
 
-        $request->session()->put('2fa_setup_secret', $secret);
-        $request->session()->put('2fa_setup_recovery_codes', $recoveryCodes);
+        // Guardado já criptografado, mas só vale depois de confirmado em /2fa/verify.
+        $user->forceFill([
+            'two_factor_secret' => $secret,
+            'recovery_codes' => json_encode(array_map(fn ($c) => Hash::make($c), $recoveryCodes)),
+            'two_factor_enabled' => false,
+        ])->save();
 
         return response()->json([
-            'qr_code_uri' => $qrCodeUri,
+            'qr_code_uri' => $google2fa->getQRCodeUrl('Compasso', $user->email, $secret),
             'secret_key' => $secret,
             'recovery_codes' => $recoveryCodes,
             'message' => 'Escaneie o QR code no seu aplicativo autenticador ou insira a chave manualmente. Depois, confirme com o código de 6 dígitos.',
-        ], 200);
+        ]);
     }
 
     public function verify(Request $request)
     {
-        $validated = $request->validate([
-            'code' => 'required|string',
-        ]);
-        $code = $validated['code'];
-        $google2fa = app('pragmarx.google2fa');
+        $code = $request->validate(['code' => ['required', 'digits:6']])['code'];
+        $user = $request->user();
 
-        // Caso A: ativando o 2FA pela primeira vez (setup)
-        $setupSecret = $request->session()->get('2fa_setup_secret');
-        if ($setupSecret) {
-            if (! $google2fa->verifyKey($setupSecret, $code)) {
-                return response()->json([
-                    'error' => ['message' => 'Código inválido. Tente novamente.'],
-                ], 401);
-            }
-
-            $user = $request->user();
-            $user->update([
-                'two_factor_secret' => $setupSecret,
-                'recovery_codes' => json_encode($request->session()->get('2fa_setup_recovery_codes')),
-                'two_factor_enabled' => true,
-            ]);
-
-            $request->session()->forget(['2fa_setup_secret', '2fa_setup_recovery_codes']);
-            $request->session()->put('two_factor_verified', true);
-
-            return response()->json([
-                'message' => '2FA ativado com sucesso. Guarde os códigos de recuperação.',
-            ], 200);
+        if (! $user->two_factor_secret) {
+            return response()->json(['error' => ['message' => 'Configure o 2FA antes de confirmar o código.']], 409);
         }
 
-        // Caso B: login pendente de segunda etapa
-        $pendingUserId = $request->session()->get('2fa_pending_user_id');
-        if ($pendingUserId) {
-            $user = User::find($pendingUserId);
+        // verifyKeyNewer recusa reusar um código já aceito (proteção contra repetição).
+        $cacheKey = "2fa:last-timestamp:{$user->id}";
+        $timestamp = app('pragmarx.google2fa')->verifyKeyNewer($user->two_factor_secret, $code, (int) Cache::get($cacheKey, 0));
+        if (! is_int($timestamp)) {
+            return response()->json(['error' => ['message' => 'Código inválido. Tente novamente.']], 401);
+        }
+        Cache::put($cacheKey, $timestamp, now()->addMinutes(5));
 
-            if (! $user || ! $google2fa->verifyKey($user->two_factor_secret, $code)) {
-                return response()->json([
-                    'error' => ['message' => 'Código inválido.'],
-                ], 401);
-            }
-
-            $request->session()->forget('2fa_pending_user_id');
-            $this->issueAuthenticatedResponse($request, $user);
-
-            return response()->json([
-                'token' => $request->session()->get('api_token'),
-                'requires_2fa' => false,
-            ], 200);
+        $firstActivation = ! $user->isTwoFactorEnabled();
+        if ($firstActivation) {
+            $user->forceFill(['two_factor_enabled' => true])->save();
         }
 
         return response()->json([
-            'error' => ['message' => 'Nenhuma verificação de 2FA pendente.'],
-        ], 400);
+            'token' => $this->upgradeToken($request, $user),
+            'requires_2fa' => false,
+            'message' => $firstActivation ? '2FA ativado com sucesso. Guarde os códigos de recuperação.' : null,
+        ]);
     }
 
     public function recovery(Request $request)
     {
-        $validated = $request->validate([
-            'recovery_code' => 'required|string',
-        ]);
-        $code = $validated['recovery_code'];
+        $code = $request->validate(['recovery_code' => ['required', 'string', 'max:32']])['recovery_code'];
+        $user = $request->user();
 
-        $pendingUserId = $request->session()->get('2fa_pending_user_id');
-        if (! $pendingUserId) {
-            return response()->json([
-                'error' => ['message' => 'Nenhuma verificação de 2FA pendente.'],
-            ], 400);
+        if (! $user->isTwoFactorEnabled()) {
+            return response()->json(['error' => ['message' => 'O 2FA ainda não foi ativado.']], 409);
         }
 
-        $user = User::find($pendingUserId);
-        if (! $user) {
-            return response()->json([
-                'error' => ['message' => 'Usuário não encontrado.'],
-            ], 404);
+        $used = DB::transaction(function () use ($user, $code) {
+            $user = User::lockForUpdate()->find($user->id);
+            $hashes = json_decode($user->recovery_codes ?? '[]', true) ?: [];
+            foreach ($hashes as $i => $hash) {
+                if (Hash::check($code, $hash)) {
+                    unset($hashes[$i]);
+                    $user->forceFill(['recovery_codes' => json_encode(array_values($hashes))])->save();
+
+                    return true;
+                }
+            }
+
+            return false;
+        });
+
+        if (! $used) {
+            return response()->json(['error' => ['message' => 'Código de recuperação inválido.']], 401);
         }
-
-        $codes = json_decode($user->recovery_codes ?? '[]', true) ?? [];
-        if (! in_array($code, $codes, true)) {
-            return response()->json([
-                'error' => ['message' => 'Código de recuperação inválido.'],
-            ], 401);
-        }
-
-        $codes = array_values(array_diff($codes, [$code]));
-        $user->update([
-            'recovery_codes' => json_encode($codes),
-        ]);
-
-        $request->session()->forget('2fa_pending_user_id');
-        $this->issueAuthenticatedResponse($request, $user);
 
         return response()->json([
-            'token' => $request->session()->get('api_token'),
+            'token' => $this->upgradeToken($request, $user),
             'requires_2fa' => false,
-            'message' => 'Acesso autorizado por código de recuperação.',
-        ], 200);
+            'message' => 'Acesso autorizado por código de recuperação. Esse código não vale mais.',
+        ]);
     }
 
-    protected function issueAuthenticatedResponse(Request $request, User $user): void
+    /** Troca o token provisório por um token completo; o provisório deixa de existir. */
+    private function upgradeToken(Request $request, User $user): string
     {
-        $token = $user->createToken('api')->plainTextToken;
-        $request->session()->put('api_token', $token);
-        $request->session()->put('two_factor_verified', true);
-        $request->session()->put('two_factor_verified_at', now()->toISOString());
+        $request->user()->currentAccessToken()->delete();
+
+        return TwoFactorTokens::issueFull($user);
     }
 
-    protected function generateRecoveryCodes(): array
+    private function generateRecoveryCodes(): array
     {
-        $codes = [];
-        while (count($codes) < 8) {
-            $codes[] = bin2hex(random_bytes(4));
-        }
-        return $codes;
+        return array_map(fn () => bin2hex(random_bytes(5)), range(1, self::RECOVERY_CODES));
     }
 }
