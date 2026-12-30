@@ -403,7 +403,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 
 ## Marco G — Fluxo de DAS (faturamento, estimativa, status) (T-028 a T-031)
 
-### T-028: Tabela fiscal_config (valores fiscais por ano, a confirmar) (PROTÓTIPO)
+### T-028: Tabela fiscal_config (valores fiscais por ano, a confirmar) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-010.
 **Arquivos que cria:**
@@ -414,7 +414,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** Pest: fiscal_config tem mei_annual_limit_cents e mei_das_percentual para o ano.
 **Definição de pronto:** valores fiscais vêm de configuração, nunca hardcados; marcados "a confirmar com fonte oficial".
 
-### T-029: Tabelas monthly_revenue, das_returns (PROTÓTIPO)
+### T-029: Tabelas monthly_revenue, das_returns (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-010, T-021.
 **Arquivos que cria:**
@@ -424,7 +424,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** Pest: unique (profile_id, month_reference); check revenue_cents >= 0.
 **Definição de pronto:** tabelas de faturamento e DAS criadas.
 
-### T-030: DAS: faturamento mensal + estimativa + status + pagamento (PROTÓTIPO)
+### T-030: DAS: faturamento mensal + estimativa + status + pagamento (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-028, T-029, T-022.
 **Arquivos que cria/altera:**
@@ -441,7 +441,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: isolamento.
 **Definição de pronto:** fluxo DAS completo para perfil PJ com estimativa, status e pagamento com comprovante.
 
-### T-031: Alerta de limite do MEI (80% do limite anual) (PROTÓTIPO)
+### T-031: Alerta de limite do MEI (80% do limite anual) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-028, T-029.
 **Arquivos que cria/altera:**
@@ -452,7 +452,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: faturamento acumulado >= 80% do limite → alerta de proximidade do limite MEI.
 **Definição de pronto:** alerta de limite do MEI funciona quando atingido o percentual configurado.
 
-### T-032: Frontend: telas de DAS (faturamento, estimativa, status, alerta limite MEI) (PROTÓTIPO)
+### T-032: Frontend: telas de DAS (faturamento, estimativa, status, alerta limite MEI) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-030, T-031, T-023.
 **Arquivos que cria/altera:**

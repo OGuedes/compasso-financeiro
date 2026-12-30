@@ -12,6 +12,7 @@ use App\Http\Controllers\Expense\ExpenseController;
 use App\Http\Controllers\Income\IncomeController;
 use App\Http\Controllers\Ir\IrAssetController;
 use App\Http\Controllers\Ir\IrDeductibleController;
+use App\Http\Controllers\Pj\DasController;
 use App\Http\Controllers\Purchase\PurchaseController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\SavingsGoal\SavingsGoalController;
@@ -98,6 +99,15 @@ Route::prefix('v1')->group(function () {
         Route::get('/ir/deductibles/{id}', [IrDeductibleController::class, 'show'])->whereNumber('id');
         Route::put('/ir/deductibles/{id}', [IrDeductibleController::class, 'update'])->whereNumber('id');
         Route::delete('/ir/deductibles/{id}', [IrDeductibleController::class, 'destroy'])->whereNumber('id');
+
+        // PJ (MEI): faturamento, DAS e limite anual
+        Route::middleware('profile.pj')->prefix('pj')->group(function () {
+            Route::get('/das', [DasController::class, 'index']);
+            Route::put('/activity', [DasController::class, 'activity']);
+            Route::post('/revenue', [DasController::class, 'storeRevenue']);
+            Route::patch('/das/{id}/pay', [DasController::class, 'pay'])->whereNumber('id');
+            Route::patch('/das/{id}/unpay', [DasController::class, 'unpay'])->whereNumber('id');
+        });
 
         Route::get('/debts', [DebtController::class, 'index']);
         Route::post('/debts', [DebtController::class, 'store']);

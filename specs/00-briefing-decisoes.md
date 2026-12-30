@@ -114,6 +114,8 @@ Cada etapa é utilizável sozinha e só começa quando a anterior estiver estáv
 | D17 | DAS | Acompanhar, estimar e alertar limite do MEI; sem integração com a Receita | A integração exige certificado digital e responsabilidade fiscal | Interview | 2026-12-29 |
 | D18 | Teste | O dono e alguns conhecidos; a ordem das etapas se mantém | O feedback real orienta a etapa 3 | Interview | 2026-12-29 |
 | D19 | Revisão adversária | Pulada; o dono vai gerar as specs com o opencode | Escolha do dono | Interview | 2026-12-29 |
+| D20b | Cálculo da DAS (protótipo) | Todo perfil PJ é tratado como MEI: DAS fixa = salário mínimo × % INSS + ICMS e/ou ISS conforme a atividade (comércio, serviços ou ambos), tudo em `fiscal_config` do ano. O faturamento só alimenta o alerta do limite. Simples Nacional fica para depois | A spec dizia "faturamento × alíquota" e "% do salário mínimo" ao mesmo tempo; a DAS do MEI não depende do faturamento | Pergunta ao dono | 2026-12-30 |
+| D21b | Vencimento da DAS | Dia `das_due_day` (20) do mês seguinte, guardado na config do ano; sábado/domingo passam para segunda; feriados fora do protótipo | O briefing pede vencimento e a spec não definia | Pergunta ao dono | 2026-12-30 |
 
 ## Dependency Graph & Implementation Order
 

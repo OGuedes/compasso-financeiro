@@ -24,6 +24,7 @@ export default function CreateProfile() {
 
       const response = await api.post('/profiles', payload)
       localStorage.setItem('compasso_active_profile', response.data.profile.id)
+      localStorage.setItem('compasso_active_profile_type', response.data.profile.type)
       navigate('/')
     } catch (err) {
       setError(err.userMessage || 'Não foi possível criar o perfil.')

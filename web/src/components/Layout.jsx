@@ -1,5 +1,5 @@
-import { BarChart3, CalendarDays, CreditCard, FileHeart, HandCoins, House, Landmark, ReceiptText } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { BarChart3, Building2, CalendarDays, CreditCard, FileHeart, HandCoins, House, Landmark, ReceiptText } from 'lucide-react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useMonth } from '../context/MonthContext'
 import { monthLabel } from '../utils/format'
 
@@ -11,10 +11,14 @@ const navigation = [
   { to: '/dividas', label: 'Dívidas', icon: HandCoins },
   { to: '/ir/bens', label: 'Meus bens', icon: House },
   { to: '/ir/dedutiveis', label: 'Dedutíveis', icon: FileHeart },
+  { to: '/das', label: 'DAS e faturamento', icon: Building2, onlyPj: true },
 ]
 
 export default function Layout({ children }) {
   const { month, setMonth } = useMonth()
+  useLocation() // relê o perfil ativo a cada troca de tela
+  const isPj = localStorage.getItem('compasso_active_profile_type') === 'pj'
+  const items = navigation.filter((item) => !item.onlyPj || isPj)
 
   return (
     <div className="app-shell">
@@ -24,7 +28,7 @@ export default function Layout({ children }) {
           <span><strong>Compasso</strong><small>Seu mês, em perspectiva</small></span>
         </NavLink>
         <nav className="main-nav" aria-label="Navegação principal">
-          {navigation.map(({ to, label, icon: Icon }) => (
+          {items.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === '/'}>
               <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
               <span>{label}</span>
@@ -52,10 +56,10 @@ export default function Layout({ children }) {
       </div>
 
       <nav className="mobile-nav" aria-label="Navegação móvel">
-        {navigation.map(({ to, label, icon: Icon }) => (
+        {items.map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to} end={to === '/'} aria-label={label}>
             <Icon size={20} aria-hidden="true" />
-            <span>{label === 'Visão geral' ? 'Resumo' : label.replace(' fixos', '')}</span>
+            <span>{label === 'Visão geral' ? 'Resumo' : label.replace(' fixos', '').replace(' e faturamento', '')}</span>
           </NavLink>
         ))}
       </nav>

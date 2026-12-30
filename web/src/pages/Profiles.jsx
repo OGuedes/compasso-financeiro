@@ -28,6 +28,7 @@ export default function Profiles() {
     try {
       await api.post(`/profiles/${profile.id}/switch`)
       localStorage.setItem('compasso_active_profile', profile.id)
+      localStorage.setItem('compasso_active_profile_type', profile.type)
       navigate('/')
     } catch (err) {
       setError(err.userMessage || 'Não foi possível trocar de perfil.')
@@ -42,6 +43,7 @@ export default function Profiles() {
     } catch (_) {}
     clearSession()
     localStorage.removeItem('compasso_active_profile')
+    localStorage.removeItem('compasso_active_profile_type')
     navigate('/login')
   }
 

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['user_id', 'type', 'name', 'cpf', 'cnpj', 'is_active'])]
+#[Fillable(['user_id', 'type', 'name', 'cpf', 'cnpj', 'mei_activity', 'is_active'])]
 #[Hidden([])]
 class Profile extends Model
 {

@@ -29,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'ir_asset' => \App\Models\IrAsset::class,
             'ir_deductible' => \App\Models\IrDeductible::class,
+            'das_return' => \App\Models\DasReturn::class,
         ]);
     }
 }
