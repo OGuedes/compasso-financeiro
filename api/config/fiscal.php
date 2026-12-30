@@ -1,8 +1,9 @@
 <?php
 
 /*
-| Valores fiscais do MEI por ano. TODOS "A CONFIRMAR COM FONTE OFICIAL" (Receita / decreto do
-| salário mínimo) antes do uso real. Estes padrões só alimentam a tabela fiscal_config pelo
+| Valores fiscais do MEI por ano. Confirmados pelo dono em 30/12/2026 (D22): salário mínimo e
+| limite anual de 2026. Os demais (ano de 2025, % do INSS, ICMS e ISS fixos) seguem
+| "a confirmar com fonte oficial" antes do uso real. Estes padrões só alimentam a tabela fiscal_config pelo
 | seeder (php artisan db:seed --class=FiscalConfigSeeder); o cálculo lê sempre a tabela.
 |
 | DAS do MEI = salário mínimo × % do INSS + ICMS fixo (comércio/indústria) e/ou ISS fixo (serviços).
@@ -20,11 +21,11 @@ return [
             'das_due_day' => 20,
         ],
         2026 => [
-            'minimum_wage_cents' => 162100, // a confirmar: decreto do salário mínimo de 2026
+            'minimum_wage_cents' => 162100, // confirmado (D22)
             'mei_inss_percent' => '5.00',
             'mei_icms_cents' => 100,
             'mei_iss_cents' => 500,
-            'mei_annual_limit_cents' => 8100000, // a confirmar: limite anual do MEI em 2026
+            'mei_annual_limit_cents' => 8100000, // confirmado (D22)
             'limit_alert_percent' => 80,
             'das_due_day' => 20,
         ],

@@ -2,6 +2,8 @@ import axios from 'axios'
 
 export const FULL_TOKEN = 'compasso_token'
 export const PENDING_TOKEN = 'compasso_pending_token'
+/** Chave do aparelho confiável (30 dias sem pedir o código). Sobrevive ao sair. */
+export const DEVICE_TOKEN = 'compasso_device_token'
 
 /** Depois da senha: guarda só o token provisório (não abre o sistema). */
 export function startPendingSession(token) {
@@ -10,9 +12,10 @@ export function startPendingSession(token) {
 }
 
 /** Depois do código 2FA: troca o provisório pelo completo. */
-export function finishTwoFactor(token) {
+export function finishTwoFactor(token, deviceToken) {
   localStorage.removeItem(PENDING_TOKEN)
   localStorage.setItem(FULL_TOKEN, token)
+  if (deviceToken) localStorage.setItem(DEVICE_TOKEN, deviceToken)
 }
 
 export function clearSession() {
@@ -47,7 +50,8 @@ api.interceptors.response.use(
 )
 
 export function login(credentials) {
-  return api.post('/login', credentials)
+  const deviceToken = localStorage.getItem(DEVICE_TOKEN)
+  return api.post('/login', deviceToken ? { ...credentials, device_token: deviceToken } : credentials)
 }
 
 export function register(data) {
@@ -62,8 +66,8 @@ export function twoFactorSetup() {
   return api.post('/2fa/setup')
 }
 
-export function twoFactorVerify(code) {
-  return api.post('/2fa/verify', { code })
+export function twoFactorVerify(code, trustDevice = true) {
+  return api.post('/2fa/verify', { code, trust_device: trustDevice })
 }
 
 export function twoFactorRecovery(recoveryCode) {

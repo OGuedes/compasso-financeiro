@@ -37,7 +37,7 @@ export default function TwoFactorSetup() {
     setError('')
     try {
       const response = await twoFactorVerify(code.trim())
-      finishTwoFactor(response.data.token)
+      finishTwoFactor(response.data.token, response.data.device_token)
       localStorage.removeItem('compasso_2fa_email')
       navigate(localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
     } catch (err) {

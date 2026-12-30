@@ -15,6 +15,7 @@ class LoginRequest extends FormRequest
     {
         return [
             'email' => 'required|email',
+            'device_token' => 'nullable|string|max:128',
             'password' => 'required|string',
         ];
     }

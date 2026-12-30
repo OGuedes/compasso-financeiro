@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Device;
 use App\Models\User;
 use App\Support\TwoFactorTokens;
 use Illuminate\Http\Request;
@@ -44,7 +45,8 @@ class TwoFactorController extends Controller
 
     public function verify(Request $request)
     {
-        $code = $request->validate(['code' => ['required', 'digits:6']])['code'];
+        $data = $request->validate(['code' => ['required', 'digits:6'], 'trust_device' => ['sometimes', 'boolean'], 'device_name' => ['nullable', 'string', 'max:120']]);
+        $code = $data['code'];
         $user = $request->user();
 
         if (! $user->two_factor_secret) {
@@ -64,9 +66,16 @@ class TwoFactorController extends Controller
             $user->forceFill(['two_factor_enabled' => true])->save();
         }
 
+        // Por padrão o aparelho passa a ser confiável por 30 dias; o usuário pode recusar.
+        $deviceToken = $request->boolean('trust_device', true)
+            ? Device::trust($user, $request->input('device_name') ?? $request->userAgent())
+            : null;
+
         return response()->json([
             'token' => $this->upgradeToken($request, $user),
             'requires_2fa' => false,
+            'device_token' => $deviceToken,
+            'trusted_days' => $deviceToken ? Device::TRUST_DAYS : null,
             'message' => $firstActivation ? '2FA ativado com sucesso. Guarde os códigos de recuperação.' : null,
         ]);
     }

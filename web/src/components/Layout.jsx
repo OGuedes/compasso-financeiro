@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { BarChart3, Building2, Compass, CreditCard, FileHeart, HandCoins, House, Landmark, LogOut, Moon, ReceiptText, Search, Settings, Sun, Users } from 'lucide-react'
+import { BarChart3, Building2, ChevronLeft, ChevronRight, Compass, CreditCard, FileHeart, HandCoins, House, Landmark, LogOut, Moon, ReceiptText, Search, Settings, Sun, Users } from 'lucide-react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useMonth } from '../context/MonthContext'
 import { usePrefs } from '../context/PrefsContext'
@@ -72,6 +72,33 @@ function CommandPalette({ items, onClose }) {
   )
 }
 
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+/** Escolha do mês de referência: ano com setas e grade de 12 meses. */
+function MonthGrid({ month, onPick }) {
+  const [year, setYear] = useState(Number(month.slice(0, 4)))
+  const current = month
+  const today = new Date().toISOString().slice(0, 7)
+  return (
+    <div className="v2-months">
+      <div className="v2-months-head">
+        <button className="v2-ib" aria-label="Ano anterior" onClick={() => setYear((y) => y - 1)}><ChevronLeft size={18} /></button>
+        <strong>{year}</strong>
+        <button className="v2-ib" aria-label="Próximo ano" onClick={() => setYear((y) => y + 1)}><ChevronRight size={18} /></button>
+      </div>
+      <div className="v2-months-grid">
+        {MONTHS.map((label, i) => {
+          const value = `${year}-${String(i + 1).padStart(2, '0')}`
+          return (
+            <button key={value} style={{ '--i': i }} className={`${value === current ? 'on' : ''} ${value === today ? 'now' : ''}`} aria-pressed={value === current} onClick={() => onPick(value)}>{label}</button>
+          )
+        })}
+      </div>
+      {current !== today && <button className="it" onClick={() => onPick(today)}>Voltar para o mês atual</button>}
+    </div>
+  )
+}
+
 function Popover({ anchor, onClose, children }) {
   const ref = useRef(null)
   const [pos, setPos] = useState(null)
@@ -131,10 +158,9 @@ export default function Layout({ children }) {
             <span className="dot">{isPj ? 'PJ' : 'PF'}</span><span className="lbl">{profileName}</span>
           </button>
           <span className="v2-spacer" />
-          <label className="v2-pill v2-month">
+          <button className="v2-pill v2-month" aria-label={`Mês de referência: ${monthLabel(month)}`} aria-haspopup="dialog" onClick={(e) => setMenu({ kind: 'month', anchor: e.currentTarget })}>
             <span className="lbl">Mês</span><span className="chip">{monthLabel(month)}</span>
-            <input type="month" aria-label="Mês de referência" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
-          </label>
+          </button>
           <div className="v2-icons">
             <button className="v2-ib" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)" onClick={() => setCmdk(true)}><Search size={20} /></button>
             <button className="v2-ib" aria-label={prefs.theme === 'dark' ? 'Tema claro' : 'Tema escuro'} onClick={() => update({ theme: prefs.theme === 'dark' ? 'light' : 'dark' }, prefs.theme === 'dark' ? 'Tema claro' : 'Tema escuro')}>{prefs.theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button>
@@ -161,7 +187,9 @@ export default function Layout({ children }) {
       {cmdk && <CommandPalette items={items} onClose={() => setCmdk(false)} />}
       {menu && (
         <Popover anchor={menu.anchor} onClose={() => setMenu(null)}>
-          {menu.kind === 'profile' ? (<>
+          {menu.kind === 'month' ? (
+            <MonthGrid month={month} onPick={(value) => { setMonth(value); setMenu(null) }} />
+          ) : menu.kind === 'profile' ? (<>
             <h4>Perfil ativo</h4>
             <button className="it on" style={{ '--i': 0 }}>{profileName}<small>{isPj ? 'Empresa' : 'Pessoal'}</small></button>
             <hr />

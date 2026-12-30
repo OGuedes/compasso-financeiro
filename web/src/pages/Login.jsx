@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Mail, Lock, AlertCircle, ArrowLeft } from 'lucide-react'
-import { login, startPendingSession } from '../services/api'
+import { finishTwoFactor, login, startPendingSession } from '../services/api'
 import PageHeader from '../components/PageHeader'
 import { ErrorState } from '../components/Feedback'
 
@@ -18,6 +18,12 @@ export default function Login() {
     setError('')
     try {
       const { data } = await login({ email, password })
+      if (!data.requires_2fa) {
+        // Aparelho confiável: o 2FA já foi feito aqui nos últimos 30 dias.
+        finishTwoFactor(data.token)
+        navigate(localStorage.getItem('compasso_active_profile') ? '/' : '/perfis')
+        return
+      }
       startPendingSession(data.token)
       localStorage.setItem('compasso_2fa_email', email)
       navigate(data.two_factor_enabled ? '/2fa/verify' : '/2fa/setup')

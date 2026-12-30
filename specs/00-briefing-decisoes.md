@@ -116,6 +116,8 @@ Cada etapa é utilizável sozinha e só começa quando a anterior estiver estáv
 | D19 | Revisão adversária | Pulada; o dono vai gerar as specs com o opencode | Escolha do dono | Interview | 2026-12-29 |
 | D20b | Cálculo da DAS (protótipo) | Todo perfil PJ é tratado como MEI: DAS fixa = salário mínimo × % INSS + ICMS e/ou ISS conforme a atividade (comércio, serviços ou ambos), tudo em `fiscal_config` do ano. O faturamento só alimenta o alerta do limite. Simples Nacional fica para depois | A spec dizia "faturamento × alíquota" e "% do salário mínimo" ao mesmo tempo; a DAS do MEI não depende do faturamento | Pergunta ao dono | 2026-12-30 |
 | D21b | Vencimento da DAS | Dia `das_due_day` (20) do mês seguinte, guardado na config do ano; sábado/domingo passam para segunda; feriados fora do protótipo | O briefing pede vencimento e a spec não definia | Pergunta ao dono | 2026-12-30 |
+| D22 | Valores fiscais confirmados | Códigos de bens do IR (carro 02/01, apartamento 01/11, casa 01/12, terreno 01/13, ações 03/01, poupança 04/01); salário mínimo 2026 R$ 1.621,00; limite MEI 2026 R$ 81.000,00. Demais valores (2025, % INSS, ICMS/ISS) seguem a confirmar | Estavam marcados "a confirmar" | Confirmação do dono | 2026-12-30 |
+| D23 | Aparelho confiável (T-008) | Após o código 2FA o aparelho fica confiável por 30 dias (opção de recusar); nesse período o login nesse aparelho dispensa o código; só o hash da chave fica no banco; "desconfiar de todos" em DELETE /devices | A spec não dizia o efeito do dispositivo confiável | Pergunta ao dono | 2026-12-30 |
 
 ## Dependency Graph & Implementation Order
 

@@ -2,7 +2,7 @@
 
 /*
 | Atalhos da tela simples ("Comprei um carro") para grupo e código de Bens e Direitos.
-| A CONFIRMAR com a tabela oficial da Receita do ano da declaração antes de usar de verdade.
+| Códigos confirmados pelo dono em 30/12/2026 (D22).
 | A API aceita qualquer grupo/código no formato numérico; isto só preenche o formulário.
 */
 return [

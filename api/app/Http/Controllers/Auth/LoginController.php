@@ -20,6 +20,19 @@ class LoginController extends Controller
             ], 401);
         }
 
+        // Aparelho confiável (T-008): 2FA já confirmado neste aparelho há menos de 30 dias.
+        $device = $user->isTwoFactorEnabled() ? $user->validDevice($request->input('device_token')) : null;
+        if ($device) {
+            $device->forceFill(['last_used_at' => now()])->save();
+
+            return response()->json([
+                'token' => TwoFactorTokens::issueFull($user),
+                'requires_2fa' => false,
+                'two_factor_enabled' => true,
+                'trusted_until' => $device->expires_at->toIso8601String(),
+            ], 200);
+        }
+
         // A senha sozinha nunca libera o sistema: o token só serve para a segunda etapa.
         return response()->json([
             'token' => TwoFactorTokens::issuePending($user),

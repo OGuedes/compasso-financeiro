@@ -118,7 +118,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: 2FA não pode ser pulado (request direto a rota protegida sem token de 2FA → 403).
 **Definição de pronto:** 2FA TOTP de verdade (pragmarx/google2fa-laravel), não simulado; rotas financeiras bloqueadas sem 2FA.
 
-### T-008: Dispositivos confiáveis (30 dias / 7 dias escritório) (PROTÓTIPO — 30 dias) — ⏳ pendente (só o model Device existe; sem tabela nem uso)
+### T-008: Dispositivos confiáveis (30 dias / 7 dias escritório) (PROTÓTIPO — 30 dias) — ✅ feito
 
 **Dependências:** T-007.
 **Arquivos que cria/altera:**

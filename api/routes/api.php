@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Attachment\AttachmentController;
+use App\Http\Controllers\Auth\DeviceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -41,6 +42,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/setup', [TwoFactorController::class, 'setup']);
         Route::post('/verify', [TwoFactorController::class, 'verify']);
         Route::post('/recovery', [TwoFactorController::class, 'recovery']);
+    });
+
+    // Aparelhos confiáveis (T-008)
+    Route::middleware(['auth:sanctum', 'ensure.2fa'])->group(function () {
+        Route::get('/devices', [DeviceController::class, 'index']);
+        Route::delete('/devices', [DeviceController::class, 'destroyAll']);
     });
 
     // Usuário autenticado (exige 2FA completado)

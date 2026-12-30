@@ -52,11 +52,16 @@ class User extends Authenticatable
         return (bool) $this->two_factor_enabled;
     }
 
-    public function hasValidDevice(string $fingerprint): bool
+    /** Aparelho confiável ainda válido para esta chave (ou null). */
+    public function validDevice(?string $key): ?Device
     {
+        if (! $key) {
+            return null;
+        }
+
         return $this->devices()
-            ->where('fingerprint', $fingerprint)
+            ->where('fingerprint', Device::hashKey($key))
             ->where('expires_at', '>', now())
-            ->exists();
+            ->first();
     }
 }
