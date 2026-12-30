@@ -36,6 +36,7 @@ class User extends Authenticatable
             'two_factor_enabled' => 'boolean',
             'is_admin' => 'boolean',
             'blocked_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
         ];
     }
 
@@ -65,5 +66,27 @@ class User extends Authenticatable
             ->where('fingerprint', Device::hashKey($key))
             ->where('expires_at', '>', now())
             ->first();
+    }
+
+    public function acceptedCurrentTerms(): bool
+    {
+        return \App\Models\TermsAcceptance::where('user_id', $this->id)->where('version', config('legal.terms_version'))->exists();
+    }
+
+    public function acceptTerms(\Illuminate\Http\Request $request): void
+    {
+        \App\Models\TermsAcceptance::create([
+            'user_id' => $this->id,
+            'version' => config('legal.terms_version'),
+            'ip' => $request->ip(),
+            'user_agent' => substr((string) $request->userAgent(), 0, 500),
+            'accepted_at' => now(),
+        ]);
+    }
+
+    /** Data em que a conta pedida para exclusão será apagada de verdade. */
+    public function deletionScheduledFor(): ?\Illuminate\Support\Carbon
+    {
+        return $this->deletion_requested_at?->copy()->addDays(config('legal.deletion_grace_days'));
     }
 }

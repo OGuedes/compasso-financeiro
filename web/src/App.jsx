@@ -22,6 +22,9 @@ const AdminLogin = lazy(() => import('./pages/Admin').then((m) => ({ default: m.
 const AdminPanel = lazy(() => import('./pages/Admin').then((m) => ({ default: m.AdminPanel })))
 const AdminUser = lazy(() => import('./pages/AdminUser'))
 const AdminAudit = lazy(() => import('./pages/AdminAudit'))
+const Terms = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Terms })))
+const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
+const AccountPending = lazy(() => import('./pages/AccountPending'))
 const Profiles = lazy(() => import('./pages/Profiles'))
 const CreateProfile = lazy(() => import('./pages/CreateProfile'))
 
@@ -62,6 +65,9 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/2fa/setup" element={<TwoFactorSetup />} />
           <Route path="/2fa/verify" element={<TwoFactorVerify />} />
+          <Route path="/termos" element={<Terms />} />
+          <Route path="/privacidade" element={<Privacy />} />
+          <Route path="/conta/pendente" element={<AccountPending />} />
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/painel" element={<AdminPanel />} />
           <Route path="/admin/usuarios/:id" element={<AdminUser />} />

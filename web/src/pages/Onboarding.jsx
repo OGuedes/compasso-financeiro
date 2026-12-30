@@ -4,6 +4,7 @@ import { Briefcase, Check, Sparkles, User, Users } from 'lucide-react'
 import { ErrorState, LoadingState } from '../components/Feedback'
 import AppearanceSettings from '../components/AppearanceSettings'
 import TrustedDevices from '../components/TrustedDevices'
+import AccountPrivacy from '../components/AccountPrivacy'
 import PageHeader from '../components/PageHeader'
 import { useProfileTools } from '../context/ProfileToolsContext'
 import api from '../services/api'
@@ -93,6 +94,7 @@ export default function Onboarding({ mode = 'welcome' }) {
       </section>
       {!welcome && <AppearanceSettings />}
       {!welcome && <TrustedDevices />}
+      {!welcome && <AccountPrivacy />}
     </>
   )
 }

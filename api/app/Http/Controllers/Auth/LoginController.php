@@ -39,6 +39,7 @@ class LoginController extends Controller
                 'requires_2fa' => false,
                 'two_factor_enabled' => true,
                 'trusted_until' => $device->expires_at->toIso8601String(),
+                'deletion_scheduled_for' => $user->deletionScheduledFor()?->toIso8601String(),
             ], 200);
         }
 

@@ -23,6 +23,7 @@ class RegisterController extends Controller
             'password' => Hash::make($request->validated('password')),
             'email_verified_at' => null,
         ]);
+        $user->acceptTerms($request);
 
         $hash = hash('sha256', $user->email . $user->id . config('app.key'));
         $verifyUrl = rtrim(config('app.url'), '/') . "/api/v1/email/verify/{$user->id}/{$hash}";

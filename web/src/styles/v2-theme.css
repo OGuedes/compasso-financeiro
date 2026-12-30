@@ -272,3 +272,22 @@ label, .panel-heading h2, h2, h3 { color: var(--ink); }
 .fiscal-form select, .fiscal-form input { width: 100%; }
 .admin-data { display: grid; gap: 14px; }
 .admin-data h3 { font-size: var(--fs-md); margin: 6px 0; }
+
+/* LGPD (T-101) */
+.legal { max-width: 760px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 28px clamp(18px, 4vw, 44px); line-height: 1.65; }
+.legal h1 { font-size: var(--fs-2xl); margin: 14px 0 2px; }
+.legal h2 { font-size: var(--fs-lg); margin: 26px 0 6px; }
+.legal ul { padding-left: 20px; }
+.legal li { margin: 4px 0; }
+.legal-meta { color: var(--muted); margin: 0; }
+.legal-draft { background: color-mix(in srgb, var(--c3) 22%, var(--card)); border-radius: 12px; padding: 10px 14px; font-size: var(--fs-sm); }
+.account-privacy .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.account-privacy .ok { color: var(--accent); }
+.account-privacy .err, .pending-account .err { color: var(--down); }
+.account-step { display: grid; gap: 10px; max-width: 460px; margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.account-step label { display: grid; gap: 4px; font-size: var(--fs-sm); }
+.button.danger { color: var(--down); }
+.button.danger-solid { background: var(--down); color: #fff; border-color: transparent; }
+.pending-account { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+.pending-account h1 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-2xl); margin: 0; }
+.pending-account p { margin: 0; }

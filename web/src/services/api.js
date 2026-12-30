@@ -46,6 +46,11 @@ api.interceptors.response.use(
     const fields = error.response?.data?.error?.fields
     const fieldMessage = fields ? Object.values(fields).flat()[0] : null
     error.userMessage = fieldMessage || error.response?.data?.error?.message || 'Não foi possível falar com o servidor. Tente novamente.'
+    // Termos novos ou exclusão pendente (T-101): leva para a tela da conta.
+    const code = error.response?.data?.error?.code
+    if ((code === 'terms_required' || code === 'account_frozen') && !window.location.hash.startsWith('#/conta/pendente')) {
+      window.location.hash = '#/conta/pendente'
+    }
     return Promise.reject(error)
   },
 )
@@ -55,7 +60,8 @@ export function login(credentials) {
   return api.post('/login', deviceToken ? { ...credentials, device_token: deviceToken } : credentials)
 }
 
-export function register(data) {
+export function register(data) { // data inclui accept_terms
+
   return api.post('/register', data)
 }
 

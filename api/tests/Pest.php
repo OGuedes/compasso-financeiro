@@ -52,6 +52,11 @@ function fullToken(App\Models\User $user): string
         'two_factor_enabled' => true,
     ])->save();
 
+    // Termos atuais aceitos: sem isso as rotas do app respondem 428 (T-101).
+    if (! $user->is_admin && ! $user->acceptedCurrentTerms()) {
+        App\Models\TermsAcceptance::create(['user_id' => $user->id, 'version' => config('legal.terms_version'), 'accepted_at' => now()]);
+    }
+
     return App\Support\TwoFactorTokens::issueFull($user);
 }
 

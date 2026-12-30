@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Attachment\AttachmentController;
+use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminUserDataController;
@@ -83,8 +84,18 @@ Route::prefix('v1')->group(function () {
         ]);
     })->middleware(['auth:sanctum', 'ensure.2fa']);
 
+    // Conta e LGPD (T-101): funciona mesmo com termos pendentes ou exclusão pedida.
+    // Limites com nome (AppServiceProvider): cada um com o próprio contador.
+    Route::middleware(['auth:sanctum', 'ensure.2fa'])->prefix('account')->group(function () {
+        Route::get('/', [AccountController::class, 'show'])->middleware('throttle:account');
+        Route::post('/terms/accept', [AccountController::class, 'acceptTerms'])->middleware('throttle:account');
+        Route::post('/export', [AccountController::class, 'export'])->middleware('throttle:account-sensitive');
+        Route::post('/delete', [AccountController::class, 'requestDeletion'])->middleware('throttle:account-sensitive');
+        Route::post('/cancel-deletion', [AccountController::class, 'cancelDeletion'])->middleware('throttle:account');
+    });
+
     // Perfis (PF/PJ) com isolamento por perfil ativo
-    Route::middleware(['auth:sanctum', 'ensure.2fa', 'throttle:60,1', 'active.profile', 'log.access'])->group(function () {
+    Route::middleware(['auth:sanctum', 'ensure.2fa', 'account.standing', 'throttle:60,1', 'active.profile', 'log.access'])->group(function () {
         Route::get('/profiles', [ProfileController::class, 'index']);
         Route::post('/profiles', [ProfileController::class, 'store']);
         Route::get('/profiles/{profile}', [ProfileController::class, 'show']);

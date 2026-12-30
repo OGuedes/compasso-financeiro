@@ -519,7 +519,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 ## Marcos fora do protótipo (não implementar agora)
 
 - T-100: Escritório (firms, firm_members, firm_client_assignments, profile_firm_links, pending_requests) — etapa 3.
-- T-101: Exportação e exclusão de conta (LGPD) — etapa 1.10 (fora do protótipo).
+- T-101: Exportação e exclusão de conta (LGPD) — **feito (D29)**: exportação JSON com 2FA, exclusão com 30 dias e cancelamento, apagamento definitivo diário com acessos anonimizados, termos e política com aceite versionado. Falta, antes do lançamento: revisão jurídica dos textos e preencher responsável, contato, fornecedores e foro.
 - T-102: Importação dos dados antigos (comando Artisan) — etapa 1.12 (fora do protótipo).
 - T-103: Leitura de comprovantes por IA — etapa 2.
 - T-104: Apps Android/Windows como cascas online — etapa 1.11 (apenas web no protótipo).

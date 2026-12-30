@@ -30,6 +30,7 @@ class TestUserSeeder extends Seeder
             'password' => Hash::make('admin'),
         ]);
         $user->forceFill(['email_verified_at' => now()])->save();
+        \App\Models\TermsAcceptance::firstOrCreate(['user_id' => $user->id, 'version' => config('legal.terms_version')], ['accepted_at' => now()]);
 
         $profiles = [
             ['type' => 'pf', 'name' => 'Pessoal (admin)', 'cpf' => '52998224725', 'tools' => ['ir' => true]],

@@ -11,6 +11,7 @@ it('cadastra um usuário com e-mail não verificado', function () {
         'name' => 'Maria da Silva',
         'email' => 'maria@example.com',
         'password' => 'senha1234',
+        'accept_terms' => true,
     ]);
 
     $response->assertStatus(201);
@@ -39,6 +40,7 @@ it('não permite cadastro com e-mail duplicado', function () {
         'name' => 'Maria',
         'email' => 'maria@example.com',
         'password' => 'senha1234',
+        'accept_terms' => true,
     ])->assertStatus(409);
 });
 
@@ -201,6 +203,6 @@ it('logout revoga o token', function () {
 it('cadastro com e-mail já existente responde 409', function () {
     User::factory()->create(['email' => 'repetido@example.com']);
 
-    $this->postJson('/api/v1/register', ['name' => 'Outra', 'email' => 'Repetido@example.com', 'password' => 'senha1234', 'password_confirmation' => 'senha1234'])
+    $this->postJson('/api/v1/register', ['name' => 'Outra', 'email' => 'Repetido@example.com', 'password' => 'senha1234', 'password_confirmation' => 'senha1234', 'accept_terms' => true])
         ->assertStatus(409)->assertJsonPath('error.message', 'Este e-mail já está cadastrado.');
 });

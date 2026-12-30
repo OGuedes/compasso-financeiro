@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Mail, User } from 'lucide-react'
 import { register } from '../services/api'
 import PageHeader from '../components/PageHeader'
@@ -9,10 +8,10 @@ export default function Register() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [accept, setAccept] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const navigate = useNavigate()
 
   async function submit(event) {
     event.preventDefault()
@@ -20,7 +19,7 @@ export default function Register() {
     setError('')
     setNotice('')
     try {
-      await register({ name, email, password })
+      await register({ name, email, password, accept_terms: accept })
       setNotice('Conta criada com sucesso. Verifique o seu e-mail e depois faça login.')
     } catch (requestError) {
       setError(requestError.userMessage || 'Não foi possível criar a conta.')
@@ -73,7 +72,11 @@ export default function Register() {
           />
         </div>
         <div className="form-actions">
-          <button className="button primary" disabled={loading}>
+          <label className="check-field">
+            <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+            <span>Li e aceito os <a href="#/termos">termos de uso</a> e a <a href="#/privacidade">política de privacidade</a>.</span>
+          </label>
+          <button className="button primary" disabled={loading || !accept}>
             <User size={16} /> {loading ? 'Criando…' : 'Criar conta'}
           </button>
         </div>

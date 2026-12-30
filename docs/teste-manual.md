@@ -115,3 +115,11 @@ Se quiser começar o 2FA do zero de novo: `docker compose exec api php artisan t
 | # | Faça | Deve acontecer |
 |---|------|----------------|
 | 10.1 | No navegador, abra as ferramentas de desenvolvedor e use o modo celular (375px), ou acesse pelo celular na mesma rede | Nada corta para o lado; o dock rola de lado; os formulários cabem na tela |
+
+## 11. Privacidade e dados (LGPD)
+
+1. Cadastro: o botão "Criar conta" só libera depois de marcar o aceite dos termos.
+2. Configurações → Privacidade e dados → Baixar meus dados: digite o código do autenticador e confira o arquivo JSON baixado.
+3. Excluir minha conta: digite EXCLUIR e o código. A tela mostra a data em que a conta será apagada (30 dias).
+4. Clique em "Cancelar a exclusão": a conta volta ao normal.
+5. Para testar uma nova versão dos termos: mude `terms_version` em `api/config/legal.php`, rode `php artisan config:clear` e recarregue o app; ele pede o novo aceite.
