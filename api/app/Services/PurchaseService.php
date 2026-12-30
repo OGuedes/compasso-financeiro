@@ -75,7 +75,7 @@ final class PurchaseService
             'valor' => $p->amount_cents,
             'data' => $p->date,
             'categoria_id' => $p->category_id,
-            'categoria' => $p->category?->name,
+            'categoria_nome' => $p->category?->name,
             'observacao' => $p->observation,
         ];
     }

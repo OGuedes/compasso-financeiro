@@ -4,7 +4,7 @@ import { ErrorState, LoadingState } from '../components/Feedback'
 import PageHeader from '../components/PageHeader'
 import { useMonth } from '../context/MonthContext'
 import api from '../services/api'
-import { money, monthLabel } from '../utils/format'
+import { money, monthLabel, parseCents, centsToInput } from '../utils/format'
 
 export default function IncomeGoal() {
   const { month } = useMonth()
@@ -19,23 +19,24 @@ export default function IncomeGoal() {
     setLoading(true); setError('')
     try {
       const [incomeResponse, goalResponse] = await Promise.all([api.get('/incomes', { params: { mes: month } }), api.get('/savings-goal', { params: { mes: month } })])
-      const salary = incomeResponse.data.data.find((item) => item.descricao === 'Salário') || incomeResponse.data.data[0]
-      setIncome(salary?.valor ?? '')
-      setPercentage(Number(goalResponse.data.data.percentual))
+      const salary = incomeResponse.data.find((item) => item.descricao === 'Salário') || incomeResponse.data[0]
+      setIncome(centsToInput(salary?.valor))
+      setPercentage(Number(goalResponse.data.percentual))
     } catch (requestError) { setError(requestError.userMessage) }
     finally { setLoading(false) }
   }, [month])
 
   useEffect(() => { load() }, [load])
 
-  const goalValue = useMemo(() => (Number(income) || 0) * percentage / 100, [income, percentage])
-  const afterGoal = (Number(income) || 0) - goalValue
+  const incomeCents = parseCents(income) ?? 0
+  const goalValue = useMemo(() => Math.round(incomeCents * percentage / 100), [incomeCents, percentage])
+  const afterGoal = incomeCents - goalValue
 
   async function submit(event) {
     event.preventDefault(); setSaving(true); setError(''); setNotice('')
     try {
       await Promise.all([
-        api.post('/incomes', { descricao: 'Salário', valor: Number(income), mes_referencia: month }),
+        api.post('/incomes', { descricao: 'Salário', valor: incomeCents, mes_referencia: month }),
         api.put('/savings-goal', { percentual: Number(percentage), mes_referencia: month }),
       ])
       setNotice('Renda e meta salvas para este mês.')

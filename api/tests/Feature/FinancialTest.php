@@ -213,3 +213,13 @@ it('rotas financeiras exigem 2FA completado (nao e possivel pular)', function ()
         app('auth')->forgetGuards();
     }
 });
+
+it('cria e lista categoria com o campo nome (contrato usado pelas telas)', function () {
+    $user = User::factory()->create();
+    $profile = Profile::create(['user_id' => $user->id, 'type' => 'pf', 'name' => 'Pessoal', 'cpf' => '111.222.333-44']);
+    $headers = ['Authorization' => 'Bearer ' . fullToken($user), 'X-Active-Profile' => $profile->id];
+
+    $this->withHeaders($headers)->postJson('/api/v1/categories', ['nome' => 'Moradia'])->assertCreated()->assertJsonPath('nome', 'Moradia');
+    $this->withHeaders($headers)->postJson('/api/v1/categories', ['nome' => 'Moradia'])->assertStatus(422);
+    $this->withHeaders($headers)->getJson('/api/v1/categories')->assertJsonPath('0.nome', 'Moradia');
+});

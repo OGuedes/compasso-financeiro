@@ -157,7 +157,7 @@ final class ExpenseService
             'pago' => $e->paid,
             'dia_vencimento' => $e->due_day,
             'categoria_id' => $e->category_id,
-            'categoria' => $e->category?->name,
+            'categoria_nome' => $e->category?->name,
             'mes_referencia' => $e->month_reference,
             'recorrente' => $e->recurring,
         ];

@@ -11,8 +11,8 @@ export default function CategoryField({ categories, setCategories, value, onChan
     if (!name.trim()) return
     try {
       const { data } = await api.post('/categories', { nome: name.trim() })
-      setCategories((current) => [...current, data.data].sort((a, b) => a.nome.localeCompare(b.nome)))
-      onChange(String(data.data.id))
+      setCategories((current) => [...current, data].sort((a, b) => a.nome.localeCompare(b.nome)))
+      onChange(String(data.id))
       setName('')
       setAdding(false)
     } catch (requestError) {

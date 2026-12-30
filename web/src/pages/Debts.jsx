@@ -3,7 +3,7 @@ import { Check, CircleDollarSign, HandCoins, Pencil, Plus, Trash2, Undo2 } from 
 import { EmptyState, ErrorState, LoadingState } from '../components/Feedback'
 import PageHeader from '../components/PageHeader'
 import api from '../services/api'
-import { money } from '../utils/format'
+import { money, parseCents, centsToInput } from '../utils/format'
 
 const initialForm = {
   nome: '', credor: '', valor_total: '', total_parcelas: 1,
@@ -25,7 +25,7 @@ export default function Debts() {
     setError('')
     try {
       const response = await api.get('/debts', { params: { status } })
-      setDebts(response.data.data)
+      setDebts(response.data)
     } catch (requestError) {
       setError(requestError.userMessage)
     } finally {
@@ -59,10 +59,10 @@ export default function Debts() {
     setNotice('')
     const payload = {
       ...form,
-      valor_total: Number(form.valor_total),
+      valor_total: parseCents(form.valor_total),
       total_parcelas: Number(form.total_parcelas),
       parcelas_pagas: Number(form.parcelas_pagas),
-      valor_pago: Number(form.valor_pago),
+      valor_pago: parseCents(form.valor_pago) ?? 0,
       dia_vencimento: form.dia_vencimento || null,
     }
     try {
@@ -83,10 +83,10 @@ export default function Debts() {
     setForm({
       nome: debt.nome,
       credor: debt.credor || '',
-      valor_total: debt.valor_total,
+      valor_total: centsToInput(debt.valor_total),
       total_parcelas: debt.total_parcelas,
       parcelas_pagas: debt.parcelas_pagas,
-      valor_pago: debt.valor_pago,
+      valor_pago: centsToInput(debt.valor_pago),
       dia_vencimento: debt.dia_vencimento || '',
       observacao: debt.observacao || '',
     })

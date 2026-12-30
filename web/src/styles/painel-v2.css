@@ -1,0 +1,97 @@
+/* Painel V2 (modelo do Gustavo, painel-v2.html) adaptado ao Compasso.
+   Tudo sob .pv2 para não vazar para as outras telas. Destaque = verde do Compasso. */
+.pv2 {
+  --accent: var(--green, #1f7a62); --accent-2: #4fb58f;
+  --card: #ffffff; --soft: #f3f1ec; --soft2: #e9e6df; --line: #ebe8e1;
+  --ink: var(--forest, #12372f); --ink-2: #4f5c57; --muted2: #8d8a84;
+  --up: #14805e; --up-bg: #def3ea; --down: #c23b3b; --down-bg: #fbe3e1;
+  --ease: cubic-bezier(.22,1,.36,1); --spring: cubic-bezier(.34,1.56,.64,1);
+  --shadow: 0 1px 2px rgba(20,20,20,.03), 0 20px 40px -32px rgba(20,20,20,.25);
+  --r: 28px;
+  display: grid; gap: 20px; min-width: 0; color: var(--ink); font-feature-settings: "tnum";
+}
+@keyframes pv2-up { from { opacity: 0; transform: translateY(24px) scale(.98) } }
+@keyframes pv2-rise { from { opacity: 0; transform: translateY(12px); filter: blur(8px) } }
+@keyframes pv2-word { from { opacity: 0; transform: translateY(60%); filter: blur(10px) } }
+@keyframes pv2-growX { from { transform: scaleX(0) } }
+@keyframes pv2-shine { from { transform: translateX(-120%) skewX(-20deg) } to { transform: translateX(220%) skewX(-20deg) } }
+
+.pv2 .phead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 6px 0 6px; }
+.pv2 .phead h1 { font-size: clamp(32px, 4vw, 48px); font-weight: 650; letter-spacing: -1.6px; line-height: 1.05; margin: 0; }
+.pv2 .phead h1 .w { display: inline-block; animation: pv2-word .8s var(--ease) both; animation-delay: calc(80ms + var(--i) * 70ms); }
+.pv2 .phead p { margin: 10px 0 0; color: var(--ink-2); font-size: 15.5px; animation: pv2-rise .7s var(--ease) both; animation-delay: 300ms; }
+.pv2 .phead .act { animation: pv2-rise .7s var(--ease) both; animation-delay: 360ms; }
+
+.pv2 .card { background: var(--card); border-radius: var(--r); padding: 24px; box-shadow: var(--shadow); position: relative; min-width: 0;
+  animation: pv2-up .8s var(--ease) both; animation-delay: var(--d, 0ms); }
+.pv2 .rv { animation: pv2-rise .7s var(--ease) both; animation-delay: calc(var(--d, 0ms) + 220ms + var(--i, 0) * 60ms); }
+.pv2 .card h2 { font-size: 18px; font-weight: 650; letter-spacing: -.3px; margin: 0; }
+.pv2 .card .sub { display: block; margin-top: 4px; color: var(--muted2); font-size: 13.5px; }
+.pv2 .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.pv2 .g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+
+.pv2 .ov { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr); gap: 24px; align-items: start; }
+.pv2 .hello { color: var(--ink-2); font-size: 16px; font-weight: 550; margin: 0; }
+.pv2 .huge { font-size: clamp(44px, 6.2vw, 80px); font-weight: 650; letter-spacing: -3px; line-height: 1; margin-top: 14px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pv2 .huge.neg { color: var(--down); }
+.pv2 .huge small { font-size: 16px; letter-spacing: 0; font-weight: 450; color: var(--muted2); }
+.pv2 .vs { margin-top: 16px; display: flex; align-items: center; gap: 10px; color: var(--muted2); font-size: 14px; flex-wrap: wrap; }
+
+.pv2 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pv2 .tile { border: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 22px; padding: 16px; background: var(--soft); text-align: left; min-height: 128px;
+  display: flex; flex-direction: column; text-decoration: none; transition: transform .35s var(--spring), background .3s; position: relative; overflow: hidden; isolation: isolate; }
+.pv2 .tile:hover { transform: translateY(-2px); }
+.pv2 .tile:active { transform: scale(.97); }
+.pv2 .tile .tl { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 550; color: var(--ink-2); }
+.pv2 .tile .tl i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--card); }
+.pv2 .tile b { margin-top: auto; padding-top: 16px; font-size: 22px; font-weight: 650; letter-spacing: -.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv2 .tile small { margin-top: 6px; font-size: 12.5px; color: var(--muted2); }
+.pv2 .tile.on, .pv2 .hero {
+  color: #fff;
+  background: radial-gradient(90% 70% at 85% -10%, color-mix(in srgb, var(--accent-2) 85%, #fff) 0, transparent 60%),
+              linear-gradient(165deg, color-mix(in srgb, var(--accent) 80%, #fff) 0%, var(--accent) 45%, color-mix(in srgb, var(--accent) 75%, #000) 100%);
+}
+.pv2 .tile.on .tl, .pv2 .tile.on small { color: rgba(255,255,255,.88); }
+.pv2 .tile.on .tl i { background: rgba(255,255,255,.2); }
+.pv2 .hero { overflow: hidden; isolation: isolate; display: flex; flex-direction: column; }
+.pv2 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.25), transparent);
+  transform: translateX(-120%) skewX(-20deg); animation: pv2-shine 1.6s var(--ease) both; animation-delay: calc(var(--d, 0ms) + 600ms); }
+.pv2 .hero .pill { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,.18); font-size: 13.5px; font-weight: 650; }
+.pv2 .hero .bignum { font-size: clamp(40px, 4.6vw, 60px); font-weight: 600; letter-spacing: -2px; line-height: 1; margin: 22px 0 8px; }
+.pv2 .hero p { margin: 0; opacity: .86; font-size: 14px; }
+.pv2 .hero .btn-white { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px;
+  background: #fff; color: var(--accent); font-weight: 700; font-size: 13px; text-decoration: none; transition: transform .3s var(--spring); }
+.pv2 .hero .btn-white:hover { transform: translateY(-1px); }
+.pv2 .hero .btn-white:active { transform: scale(.94); }
+.pv2 .hero .spacer { flex: 1; min-height: 18px; }
+
+.pv2 .chg { display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.pv2 .chg.up { background: var(--up-bg); color: var(--up); }
+.pv2 .chg.down { background: var(--down-bg); color: var(--down); }
+.pv2 .divider { height: 1px; background: var(--line); margin: 26px 0 20px; }
+
+.pv2 .hb { display: grid; gap: 6px; margin-top: 14px; }
+.pv2 .hb .r { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 12px; isolation: isolate; font-size: 14.5px; }
+.pv2 .hb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 12px; background: color-mix(in srgb, var(--bar, var(--accent)) 16%, var(--soft)); z-index: -1;
+  transform-origin: left; animation: pv2-growX .9s var(--ease) both; animation-delay: calc(var(--d, 0ms) + 300ms + var(--n, 0) * 60ms); }
+.pv2 .hb .name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv2 .hb b { margin-left: auto; font-weight: 650; white-space: nowrap; }
+.pv2 .hb .dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+
+.pv2 .due { display: grid; gap: 4px; margin-top: 12px; padding: 0; list-style: none; }
+.pv2 .due li { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 14px; animation: pv2-rise .6s var(--ease) both; animation-delay: calc(var(--d, 0ms) + 300ms + var(--n, 0) * 60ms); }
+.pv2 .due li:hover { background: var(--soft); }
+.pv2 .due .fi { width: 34px; height: 34px; border-radius: 10px; background: var(--down-bg); color: var(--down); display: grid; place-items: center; flex-shrink: 0; }
+.pv2 .due .tx { min-width: 0; flex: 1; }
+.pv2 .due .tx b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pv2 .due .tx small { color: var(--muted2); font-size: 12.5px; }
+.pv2 .clear { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 26px 8px; color: var(--muted2); }
+.pv2 .clear svg { color: var(--up); }
+.pv2 .link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 13.5px; font-weight: 650; color: var(--accent); text-decoration: none; }
+.pv2 .ghost-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 13px; font-weight: 650; text-decoration: none; }
+
+@media (max-width: 1100px) { .pv2 .ov { grid-template-columns: 1fr; } .pv2 .g3 { grid-template-columns: 1fr 1fr; } .pv2 .g3 > .hero { grid-column: 1 / -1; } }
+@media (max-width: 820px) { .pv2 .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pv2 .g3 { grid-template-columns: 1fr; } .pv2 .card { padding: 20px; border-radius: 22px; } }
+@media (prefers-reduced-motion: reduce) {
+  .pv2 *, .pv2 *::after { animation: none !important; transition: none !important; }
+}

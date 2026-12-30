@@ -1,4 +1,14 @@
-export const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+/** A API trabalha em centavos (inteiro). money() recebe centavos e mostra em reais. */
+export function money(cents) {
+  return brl.format((Number(cents) || 0) / 100)
+}
+
+/** Centavos → valor para um <input type=number> em reais ("1600.50"). */
+export function centsToInput(cents) {
+  return cents === null || cents === undefined || cents === '' ? '' : (Number(cents) / 100).toFixed(2)
+}
 
 export function monthLabel(month) {
   const [year, monthNumber] = month.split('-').map(Number)
@@ -11,7 +21,7 @@ export function dateLabel(date) {
 
 /** Centavos (inteiro) → "R$ 1.234,56". */
 export function moneyFromCents(cents) {
-  return money((Number(cents) || 0) / 100)
+  return money(cents)
 }
 
 /** "50.000,00", "50000" ou "1234.5" → centavos inteiros, sem passar por float acumulado. */

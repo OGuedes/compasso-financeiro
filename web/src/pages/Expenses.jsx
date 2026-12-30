@@ -5,7 +5,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/Feedback'
 import PageHeader from '../components/PageHeader'
 import { useMonth } from '../context/MonthContext'
 import api from '../services/api'
-import { money } from '../utils/format'
+import { money, parseCents, centsToInput } from '../utils/format'
 
 const initialForm = { nome: '', valor: '', dia_vencimento: '', categoria_id: '', recorrente: true }
 
@@ -29,8 +29,8 @@ export default function Expenses() {
         api.get('/expenses', { params: { mes: month, sort, order } }),
         api.get('/categories'),
       ])
-      setExpenses(expensesResponse.data.data)
-      setCategories(categoriesResponse.data.data)
+      setExpenses(expensesResponse.data)
+      setCategories(categoriesResponse.data)
     } catch (requestError) { setError(requestError.userMessage) }
     finally { setLoading(false) }
   }, [month, sort, order])
@@ -47,7 +47,7 @@ export default function Expenses() {
 
   async function submit(event) {
     event.preventDefault(); setSaving(true); setError(''); setNotice('')
-    const payload = { ...form, valor: Number(form.valor), mes_referencia: month, dia_vencimento: form.dia_vencimento || null, categoria_id: form.categoria_id || null }
+    const payload = { ...form, valor: parseCents(form.valor), mes_referencia: month, dia_vencimento: form.dia_vencimento || null, categoria_id: form.categoria_id || null }
     try {
       if (editingId) await api.put(`/expenses/${editingId}`, payload)
       else await api.post('/expenses', payload)
@@ -59,7 +59,7 @@ export default function Expenses() {
 
   function edit(expense) {
     setEditingId(expense.id)
-    setForm({ nome: expense.nome, valor: expense.valor, dia_vencimento: expense.dia_vencimento || '', categoria_id: expense.categoria_id || '', recorrente: Boolean(Number(expense.recorrente)) })
+    setForm({ nome: expense.nome, valor: centsToInput(expense.valor), dia_vencimento: expense.dia_vencimento || '', categoria_id: expense.categoria_id || '', recorrente: Boolean(Number(expense.recorrente)) })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 

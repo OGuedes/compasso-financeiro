@@ -5,7 +5,7 @@ import { EmptyState, ErrorState, LoadingState } from '../components/Feedback'
 import PageHeader from '../components/PageHeader'
 import { useMonth } from '../context/MonthContext'
 import api from '../services/api'
-import { dateLabel, money } from '../utils/format'
+import { dateLabel, money, parseCents, centsToInput } from '../utils/format'
 
 function defaultDate(month) {
   const today = new Date()
@@ -29,7 +29,7 @@ export default function Purchases() {
     setLoading(true); setError('')
     try {
       const [purchaseResponse, categoryResponse] = await Promise.all([api.get('/purchases', { params: { mes: month } }), api.get('/categories')])
-      setPurchases(purchaseResponse.data.data); setCategories(categoryResponse.data.data)
+      setPurchases(purchaseResponse.data); setCategories(categoryResponse.data)
     } catch (requestError) { setError(requestError.userMessage) }
     finally { setLoading(false) }
   }, [month])
@@ -41,7 +41,7 @@ export default function Purchases() {
 
   async function submit(event) {
     event.preventDefault(); setSaving(true); setError(''); setNotice('')
-    const payload = { ...form, valor: Number(form.valor), categoria_id: form.categoria_id || null }
+    const payload = { ...form, valor: parseCents(form.valor), categoria_id: form.categoria_id || null }
     try {
       if (editingId) await api.put(`/purchases/${editingId}`, payload)
       else await api.post('/purchases', payload)
@@ -53,7 +53,7 @@ export default function Purchases() {
 
   function edit(purchase) {
     setEditingId(purchase.id)
-    setForm({ nome: purchase.nome, valor: purchase.valor, data: purchase.data, categoria_id: purchase.categoria_id || '', observacao: purchase.observacao || '' })
+    setForm({ nome: purchase.nome, valor: centsToInput(purchase.valor), data: purchase.data, categoria_id: purchase.categoria_id || '', observacao: purchase.observacao || '' })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
