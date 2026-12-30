@@ -469,7 +469,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 
 ## Marco H — Primeiro acesso / onboarding (T-033 a T-034)
 
-### T-033: Tela de onboarding (escolha de finalidade e ferramentas) (PROTÓTIPO)
+### T-033: Tela de onboarding (escolha de finalidade e ferramentas) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-010 (profile_tools), T-011.
 **Arquivos que cria/altera:**
@@ -483,7 +483,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: ferramenta não marcada esconde tela na navegação.
 **Definição de pronto:** onboarding mostra escolhas, grava profile_tools e navegação reflete as marcações.
 
-### T-034: Frontend: navegação condicional pelas ferramentas (PROTÓTIPO)
+### T-034: Frontend: navegação condicional pelas ferramentas (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-033.
 **Arquivos que cria/altera:**

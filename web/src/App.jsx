@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Layout from './components/Layout'
 import { LoadingState } from './components/Feedback'
+import { ProfileToolsProvider, useHasTool, useProfileTools } from './context/ProfileToolsContext'
 
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Expenses = lazy(() => import('./pages/Expenses'))
@@ -11,6 +12,7 @@ const Debts = lazy(() => import('./pages/Debts'))
 const IrAssets = lazy(() => import('./pages/IrAssets'))
 const IrDeductibles = lazy(() => import('./pages/IrDeductibles'))
 const Das = lazy(() => import('./pages/Das'))
+const Onboarding = lazy(() => import('./pages/Onboarding'))
 const Login = lazy(() => import('./pages/Login'))
 const Register = lazy(() => import('./pages/Register'))
 const TwoFactorSetup = lazy(() => import('./pages/TwoFactorSetup'))
@@ -19,20 +21,35 @@ const Profiles = lazy(() => import('./pages/Profiles'))
 const CreateProfile = lazy(() => import('./pages/CreateProfile'))
 
 function RequireAuth() {
-  const [checked, setChecked] = useState(false)
+  const location = useLocation()
+  const { info } = useProfileTools()
   const token = localStorage.getItem('compasso_token')
+  const hasProfile = Boolean(localStorage.getItem('compasso_active_profile'))
+  const onProfiles = location.pathname.startsWith('/perfis')
 
-  useEffect(() => {
-    setChecked(true)
-  }, [])
-
-  if (!checked) return <LoadingState label="Verificando a sua sessão…" />
   if (!token) return <Navigate to="/login" replace />
+  if (!hasProfile && !onProfiles) return <Navigate to="/perfis" replace />
+  // Primeiro acesso do perfil ainda não concluído: boas-vindas antes de tudo (CA-1.9-1).
+  if (info?.pending && !onProfiles && location.pathname !== '/boas-vindas') return <Navigate to="/boas-vindas" replace />
   return <Outlet />
+}
+
+/** Tela de ferramenta desligada: aviso em vez da tela (URL direta). */
+function RequireTool({ tool, children }) {
+  const hasTool = useHasTool()
+  if (hasTool(tool)) return children
+  return (
+    <div className="tool-off">
+      <h2>Esta ferramenta está desligada</h2>
+      <p>Ative em Configurações para usar esta tela neste perfil.</p>
+      <Link className="button primary" to="/configuracoes">Abrir Configurações</Link>
+    </div>
+  )
 }
 
 export default function App() {
   return (
+    <ProfileToolsProvider>
     <Layout>
       <Suspense fallback={<LoadingState />}>
         <Routes>
@@ -46,9 +63,11 @@ export default function App() {
             <Route path="compras" element={<Purchases />} />
             <Route path="renda-meta" element={<IncomeGoal />} />
             <Route path="dividas" element={<Debts />} />
-            <Route path="ir/bens" element={<IrAssets />} />
-            <Route path="ir/dedutiveis" element={<IrDeductibles />} />
-            <Route path="das" element={<Das />} />
+            <Route path="ir/bens" element={<RequireTool tool="ir"><IrAssets /></RequireTool>} />
+            <Route path="ir/dedutiveis" element={<RequireTool tool="ir"><IrDeductibles /></RequireTool>} />
+            <Route path="das" element={<RequireTool tool="das"><Das /></RequireTool>} />
+            <Route path="boas-vindas" element={<Onboarding mode="welcome" />} />
+            <Route path="configuracoes" element={<Onboarding mode="settings" />} />
             <Route path="perfis" element={<Profiles />} />
             <Route path="perfis/create" element={<CreateProfile />} />
           </Route>
@@ -56,5 +75,6 @@ export default function App() {
         </Routes>
       </Suspense>
     </Layout>
+    </ProfileToolsProvider>
   )
 }

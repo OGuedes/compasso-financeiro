@@ -1,6 +1,7 @@
-import { BarChart3, Building2, CalendarDays, CreditCard, FileHeart, HandCoins, House, Landmark, ReceiptText } from 'lucide-react'
+import { BarChart3, Building2, CalendarDays, CreditCard, FileHeart, HandCoins, House, Landmark, ReceiptText, Settings } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useMonth } from '../context/MonthContext'
+import { useHasTool, useProfileTools } from '../context/ProfileToolsContext'
 import { monthLabel } from '../utils/format'
 
 const navigation = [
@@ -9,16 +10,19 @@ const navigation = [
   { to: '/compras', label: 'Compras', icon: CreditCard },
   { to: '/renda-meta', label: 'Renda e meta', icon: Landmark },
   { to: '/dividas', label: 'Dívidas', icon: HandCoins },
-  { to: '/ir/bens', label: 'Meus bens', icon: House },
-  { to: '/ir/dedutiveis', label: 'Dedutíveis', icon: FileHeart },
-  { to: '/das', label: 'DAS e faturamento', icon: Building2, onlyPj: true },
+  { to: '/ir/bens', label: 'Meus bens', icon: House, tool: 'ir' },
+  { to: '/ir/dedutiveis', label: 'Dedutíveis', icon: FileHeart, tool: 'ir' },
+  { to: '/das', label: 'DAS e faturamento', icon: Building2, tool: 'das', onlyPj: true },
+  { to: '/configuracoes', label: 'Configurações', icon: Settings },
 ]
 
 export default function Layout({ children }) {
   const { month, setMonth } = useMonth()
   useLocation() // relê o perfil ativo a cada troca de tela
-  const isPj = localStorage.getItem('compasso_active_profile_type') === 'pj'
-  const items = navigation.filter((item) => !item.onlyPj || isPj)
+  const { info } = useProfileTools()
+  const hasTool = useHasTool()
+  const isPj = (info?.profile.type ?? localStorage.getItem('compasso_active_profile_type')) === 'pj'
+  const items = navigation.filter((item) => (!item.onlyPj || isPj) && hasTool(item.tool))
 
   return (
     <div className="app-shell">

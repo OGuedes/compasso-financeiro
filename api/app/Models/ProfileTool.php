@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['profile_id', 'planning', 'ir', 'das', 'receipts_ai', 'banking', 'accountant_sharing'])]
+#[Fillable(['profile_id', 'planning', 'ir', 'das', 'receipts_ai', 'banking', 'accountant_sharing', 'completed_at'])]
 class ProfileTool extends Model
 {
     use HasFactory;
@@ -32,6 +32,7 @@ class ProfileTool extends Model
             'receipts_ai' => 'boolean',
             'banking' => 'boolean',
             'accountant_sharing' => 'boolean',
+            'completed_at' => 'datetime',
         ];
     }
 }

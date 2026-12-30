@@ -13,6 +13,7 @@ use App\Http\Controllers\Income\IncomeController;
 use App\Http\Controllers\Ir\IrAssetController;
 use App\Http\Controllers\Ir\IrDeductibleController;
 use App\Http\Controllers\Pj\DasController;
+use App\Http\Controllers\Onboarding\OnboardingController;
 use App\Http\Controllers\Purchase\PurchaseController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\SavingsGoal\SavingsGoalController;
@@ -86,6 +87,10 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/attachments', [AttachmentController::class, 'store']);
         Route::get('/attachments/{id}/download', [AttachmentController::class, 'download']);
+
+        // Primeiro acesso e ferramentas do perfil ativo
+        Route::get('/onboarding', [OnboardingController::class, 'show']);
+        Route::put('/onboarding/tools', [OnboardingController::class, 'update']);
 
         // IR: bens e dedutíveis no formato da declaração
         Route::get('/ir/types', [IrAssetController::class, 'types']);

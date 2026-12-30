@@ -391,3 +391,20 @@ label > span { display: block; margin-bottom: 7px; color: #40544d; font-size: .7
 .das-badge.paid { background: #e1f1ea; color: var(--green); }
 .das-pay { grid-column: 1 / -1; display: grid; gap: 10px; padding: 12px; border-radius: 12px; background: #f8f6ef; }
 @media (max-width: 640px) { .das-list .das-row { grid-template-columns: 1fr auto; } .das-list .row-actions { grid-column: 1 / -1; } }
+
+.onboarding-block { max-width: 760px; margin-bottom: 18px; }
+.choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.choice { display: grid; gap: 6px; justify-items: start; text-align: left; padding: 16px; border: 0; border-radius: 16px; background: #f6f4ee; color: var(--forest); box-shadow: inset 0 0 0 1px #dcdcd2; cursor: pointer; font: inherit; transition: transform .25s ease, box-shadow .2s ease, background .2s ease; }
+.choice:hover { transform: translateY(-1px); }
+.choice small { color: var(--muted); font-size: .74rem; }
+.choice.on { background: var(--green-soft); box-shadow: inset 0 0 0 2px var(--green); }
+.onboarding-hint { margin: 12px 0 0; font-size: .8rem; color: var(--muted); }
+.tool-list { display: grid; gap: 8px; }
+.tool-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; background: #fbfaf6; box-shadow: inset 0 0 0 1px #e2e1d8; cursor: pointer; }
+.tool-item.on { box-shadow: inset 0 0 0 2px var(--green); }
+.tool-item input { margin-top: 3px; accent-color: var(--green); width: 18px; height: 18px; }
+.tool-item span { display: grid; gap: 2px; }
+.tool-item small { color: var(--muted); font-size: .76rem; }
+.tool-item .soon { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 7px; border-radius: 99px; background: #efeadb; color: #8a6d1c; font-style: normal; font-size: .66rem; font-weight: 750; vertical-align: middle; }
+.tool-off { max-width: 520px; display: grid; gap: 10px; justify-items: start; padding: 22px; border-radius: 18px; background: #fbfaf6; box-shadow: inset 0 0 0 1px #e2e1d8; }
+@media (max-width: 640px) { .choice-grid { grid-template-columns: 1fr; } }
