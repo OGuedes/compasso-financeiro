@@ -52,7 +52,7 @@ export default function TwoFactorVerify() {
       <PageHeader
         title="Segunda etapa de verificação"
         description="Digite o código de 6 dígitos do seu aplicativo autenticador para concluir o acesso."
-        action={<a className="button ghost" href="/login"><ArrowLeft size={16} /> Voltar ao login</a>}
+        action={<a className="button ghost" href="#/login"><ArrowLeft size={16} /> Voltar ao login</a>}
       />
       {error && <div className="feedback error" role="alert"><AlertCircle size={20} /><div><strong>Erro</strong><p>{error}</p></div></div>}
       <div style={{ maxWidth: 440, margin: '0 auto' }}>

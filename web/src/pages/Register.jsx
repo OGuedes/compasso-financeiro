@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Mail, User, AlertCircle, ArrowRight } from 'lucide-react'
+import { ArrowRight, Mail, User } from 'lucide-react'
 import { register } from '../services/api'
 import PageHeader from '../components/PageHeader'
 import { ErrorState } from '../components/Feedback'
@@ -34,7 +34,6 @@ export default function Register() {
       <PageHeader
         title="Criar a sua conta"
         description="Comece com o seu e-mail. A senha deve ter pelo menos 8 caracteres."
-        action={<a className="button ghost" href="/login"><ArrowLeft size={16} /> Já tenho conta</a>}
       />
       {notice && <div className="notice" role="status"><Mail size={16} />{notice}</div>}
       {error && <ErrorState message={error} />}
@@ -81,7 +80,7 @@ export default function Register() {
       </form>
       <p style={{ marginTop: 22, fontSize: '0.72rem', color: '#66766f', textAlign: 'center' }}>
         Já tem uma conta?{' '}
-        <a className="text-link" href="/login">Fazer login <ArrowRight size={16} /></a>
+        <a className="text-link" href="#/login">Fazer login <ArrowRight size={16} /></a>
       </p>
     </>
   )

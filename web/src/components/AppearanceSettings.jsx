@@ -42,7 +42,7 @@ export default function AppearanceSettings() {
       </div>
       <div className="v2-srow">
         <div><b>Abertura</b><small>Mostrar a intro de novo</small></div>
-        <button className="button secondary compact" onClick={() => { sessionStorage.removeItem('compasso_intro'); window.location.reload() }}>Repetir abertura</button>
+        <button className="button secondary compact" onClick={() => { window.location.hash = '/'; window.location.reload() }}>Repetir abertura</button>
       </div>
       <div className="form-actions"><button className="button ghost" onClick={reset}><RotateCcw size={16} />Restaurar padrão</button></div>
     </section>

@@ -52,7 +52,7 @@ export default function TwoFactorSetup() {
       <PageHeader
         title="Configurar o app autenticador"
         description="O 2FA é obrigatório no Compasso. Escaneie o QR code ou insira a chave no seu aplicativo (Google Authenticator, Authy, etc.)."
-        action={<a className="button ghost" href="/login"><ArrowLeft size={16} /> Voltar ao login</a>}
+        action={<a className="button ghost" href="#/login"><ArrowLeft size={16} /> Voltar ao login</a>}
       />
       {error && <ErrorState message={error} />}
       <div style={{ maxWidth: 560, margin: '0 auto' }}>

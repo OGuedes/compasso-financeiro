@@ -96,7 +96,7 @@ export default function Expenses() {
           <form onSubmit={submit}>
             <label><span>Nome *</span><input required maxLength="150" value={form.nome} onChange={(event) => updateField('nome', event.target.value)} placeholder="Ex.: Internet" /></label>
             <div className="form-row">
-              <label><span>Valor *</span><input required min="0.01" step="0.01" type="number" value={form.valor} onChange={(event) => updateField('valor', event.target.value)} placeholder="0,00" /></label>
+              <label><span>Valor *</span><input required type="text" inputMode="decimal" autoComplete="off" value={form.valor} onChange={(event) => updateField('valor', event.target.value)} placeholder="0,00" /></label>
               <label><span>Vencimento</span><input min="1" max="31" type="number" value={form.dia_vencimento} onChange={(event) => updateField('dia_vencimento', event.target.value)} placeholder="Dia" /></label>
             </div>
             <label><span>Categoria</span><CategoryField categories={categories} setCategories={setCategories} value={String(form.categoria_id)} onChange={(value) => updateField('categoria_id', value)} /></label>

@@ -38,7 +38,7 @@ export default function CreateProfile() {
       <PageHeader
         title="Novo perfil"
         description="Escolha se este perfil é pessoa física (CPF) ou pessoa jurídica (CNPJ). Cada perfil mantém seus próprios dados."
-        action={<a className="button ghost" href="/profiles"><ArrowLeft size={16} /> Voltar aos perfis</a>}
+        action={<a className="button ghost" href="#/perfis"><ArrowLeft size={16} /> Voltar aos perfis</a>}
       />
       {error && <div className="feedback error" role="alert"><User size={20} /><div><strong>Erro</strong><p>{error}</p></div></div>}
       <form className="form-panel" onSubmit={submit} style={{ maxWidth: 460 }}>
@@ -86,7 +86,7 @@ export default function CreateProfile() {
       </form>
       <p style={{ marginTop: 22, fontSize: '0.72rem', color: '#66766f', textAlign: 'center' }}>
         Já tem um perfil?{' '}
-        <a className="text-link" href="/profiles">Selecionar perfil existente <ArrowLeft size={16} /></a>
+        <a className="text-link" href="#/perfis">Selecionar perfil existente <ArrowLeft size={16} /></a>
       </p>
     </>
   )

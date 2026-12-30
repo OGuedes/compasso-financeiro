@@ -20,11 +20,15 @@ const navigation = [
   { to: '/configuracoes', label: 'Configurações', icon: Settings, sep: true },
 ]
 
+// A abertura toca uma vez por carregamento da página, e só se ela abrir na Visão geral.
+let introPlayed = false
+
 function Intro() {
-  const [state, setState] = useState(() => (sessionStorage.getItem('compasso_intro') ? 'done' : 'show'))
+  const { pathname } = useLocation()
+  const [state, setState] = useState(() => (!introPlayed && pathname === '/' ? 'show' : 'done'))
   useEffect(() => {
     if (state !== 'show') return undefined
-    sessionStorage.setItem('compasso_intro', '1')
+    introPlayed = true
     const a = setTimeout(() => setState('leaving'), 1300)
     const b = setTimeout(() => setState('done'), 1800)
     return () => { clearTimeout(a); clearTimeout(b) }
@@ -116,7 +120,27 @@ function Popover({ anchor, onClose, children }) {
   return pos && <div ref={ref} className="v2-pop" style={pos}>{children}</div>
 }
 
+const AUTH_PATHS = ['/login', '/register', '/2fa/setup', '/2fa/verify']
+
+/** Telas de entrada: cartão centralizado com a marca, sem topo nem dock. */
+function AuthShell({ children }) {
+  return (
+    <div className="auth-screen">
+      <div className="auth-box">
+        <div className="auth-brand"><span className="v2-mark"><Compass size={24} /></span><strong>Compasso</strong></div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export default function Layout({ children }) {
+  const { pathname } = useLocation()
+  if (AUTH_PATHS.includes(pathname)) return <AuthShell>{children}</AuthShell>
+  return <AppShell>{children}</AppShell>
+}
+
+function AppShell({ children }) {
   const { month, setMonth } = useMonth()
   const location = useLocation()
   const navigate = useNavigate()

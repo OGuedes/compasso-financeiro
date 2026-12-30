@@ -57,7 +57,7 @@ export default function Profiles() {
       <PageHeader
         title="Seus perfis"
         description="Cada perfil tem os próprios dados, categorias e relatórios. Troque de perfil a qualquer momento."
-        action={<a className="button primary" href="/profiles/create"><Plus size={16} /> Novo perfil</a>}
+        action={<a className="button primary" href="#/perfis/create"><Plus size={16} /> Novo perfil</a>}
       />
       {error && <div className="feedback error" role="alert"><ShieldCheck size={20} /><div><strong>Erro</strong><p>{error}</p></div></div>}
       <div style={{ maxWidth: 700, margin: '0 auto' }}>

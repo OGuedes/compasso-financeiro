@@ -57,7 +57,7 @@ export default function IncomeGoal() {
           <span className="feature-icon"><Landmark size={24} /></span>
           <h2 id="income-title">Quanto entra neste mês?</h2>
           <p>Use o valor líquido que estará disponível para organizar.</p>
-          <label className="currency-input"><span>R$</span><input required min="0" step="0.01" type="number" value={income} onChange={(event) => setIncome(event.target.value)} aria-label="Renda mensal" placeholder="0,00" /></label>
+          <label className="currency-input"><span>R$</span><input required type="text" inputMode="decimal" autoComplete="off" value={income} onChange={(event) => setIncome(event.target.value)} aria-label="Renda mensal" placeholder="0,00" /></label>
         </section>
 
         <section className="goal-form" aria-labelledby="goal-title">

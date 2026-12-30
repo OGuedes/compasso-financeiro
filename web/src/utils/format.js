@@ -7,7 +7,7 @@ export function money(cents) {
 
 /** Centavos → valor para um <input type=number> em reais ("1600.50"). */
 export function centsToInput(cents) {
-  return cents === null || cents === undefined || cents === '' ? '' : (Number(cents) / 100).toFixed(2)
+  return cents === null || cents === undefined || cents === '' ? '' : (Number(cents) / 100).toFixed(2).replace('.', ',')
 }
 
 export function monthLabel(month) {
@@ -41,4 +41,14 @@ export function formatDocument(digits) {
   if (d.length === 11) return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4')
   if (d.length === 14) return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5')
   return d
+}
+
+/** User-Agent → "Chrome no Windows", "Safari no iPhone" (nome legível do aparelho). */
+export function deviceLabel(ua = navigator.userAgent) {
+  if (!ua || !ua.startsWith('Mozilla')) return ua || 'Aparelho sem nome'
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'outro sistema'
+  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox'
+    : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Navegador'
+  return `${browser} no ${os}`
 }

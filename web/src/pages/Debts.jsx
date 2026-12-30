@@ -134,12 +134,12 @@ export default function Debts() {
             <label><span>Nome da dívida *</span><input required maxLength="150" value={form.nome} onChange={(event) => updateField('nome', event.target.value)} placeholder="Ex.: Empréstimo pessoal" /></label>
             <label><span>Credor</span><input maxLength="150" value={form.credor} onChange={(event) => updateField('credor', event.target.value)} placeholder="Banco, loja ou pessoa" /></label>
             <div className="form-row">
-              <label><span>Valor total *</span><input required min="0.01" step="0.01" type="number" value={form.valor_total} onChange={(event) => updateField('valor_total', event.target.value)} placeholder="0,00" /></label>
+              <label><span>Valor total *</span><input required type="text" inputMode="decimal" autoComplete="off" value={form.valor_total} onChange={(event) => updateField('valor_total', event.target.value)} placeholder="0,00" /></label>
               <label><span>Total de parcelas *</span><input required min="1" max="600" type="number" value={form.total_parcelas} onChange={(event) => updateField('total_parcelas', event.target.value)} /></label>
             </div>
             <div className="form-row">
               <label><span>Parcelas pagas</span><input min="0" max={form.total_parcelas || 600} type="number" value={form.parcelas_pagas} onChange={(event) => updateField('parcelas_pagas', event.target.value)} /></label>
-              <label><span>Valor já pago</span><input min="0" max={form.valor_total || undefined} step="0.01" type="number" value={form.valor_pago} onChange={(event) => updateField('valor_pago', event.target.value)} /></label>
+              <label><span>Valor já pago</span><input type="text" inputMode="decimal" autoComplete="off" value={form.valor_pago} onChange={(event) => updateField('valor_pago', event.target.value)} /></label>
             </div>
             <label><span>Dia do vencimento</span><input min="1" max="31" type="number" value={form.dia_vencimento} onChange={(event) => updateField('dia_vencimento', event.target.value)} placeholder="Dia" /></label>
             <label><span>Observação</span><textarea rows="3" maxLength="1000" value={form.observacao} onChange={(event) => updateField('observacao', event.target.value)} placeholder="Taxa, acordo ou outro detalhe" /></label>

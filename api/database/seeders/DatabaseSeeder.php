@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(FiscalConfigSeeder::class);
+        $this->call(TestUserSeeder::class);
 
         // User::factory(10)->create();
 

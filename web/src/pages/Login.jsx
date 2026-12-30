@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Mail, Lock, AlertCircle, ArrowLeft } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { finishTwoFactor, login, startPendingSession } from '../services/api'
 import PageHeader from '../components/PageHeader'
 import { ErrorState } from '../components/Feedback'
@@ -39,10 +39,9 @@ export default function Login() {
       <PageHeader
         title="Entrar no Compasso"
         description="Use o seu e-mail e senha para acessar o seu planejamento financeiro."
-        action={<a className="button ghost" href="/register"><ArrowLeft size={16} /> Criar conta</a>}
       />
       {error && <ErrorState message={error} />}
-      <form className="form-panel" onSubmit={submit} style={{ maxWidth: 420 }}>
+      <form className="form-panel" onSubmit={submit}>
         <div>
           <label><span>E-mail</span></label>
           <input
@@ -71,9 +70,8 @@ export default function Login() {
           </button>
         </div>
       </form>
-      <p style={{ marginTop: 22, fontSize: '0.72rem', color: '#66766f', textAlign: 'center' }}>
-        O acesso a cada perfil exige a segunda etapa (2FA). Caso ainda não tenha configurado, você será guiado após o primeiro login.
-      </p>
+      <p className="auth-foot">Ainda não tem conta? <a className="text-link" href="#/register">Criar conta</a></p>
+      <p className="auth-foot">Depois da senha pedimos o código do autenticador (2FA). Se ainda não configurou, guiamos você.</p>
     </>
   )
 }

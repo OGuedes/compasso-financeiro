@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { deviceLabel } from '../utils/format'
 
 export const FULL_TOKEN = 'compasso_token'
 export const PENDING_TOKEN = 'compasso_pending_token'
@@ -67,7 +68,7 @@ export function twoFactorSetup() {
 }
 
 export function twoFactorVerify(code, trustDevice = true) {
-  return api.post('/2fa/verify', { code, trust_device: trustDevice })
+  return api.post('/2fa/verify', { code, trust_device: trustDevice, device_name: deviceLabel() })
 }
 
 export function twoFactorRecovery(recoveryCode) {

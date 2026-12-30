@@ -76,7 +76,7 @@ export default function Purchases() {
           <form onSubmit={submit}>
             <label><span>Descrição *</span><input required maxLength="150" value={form.nome} onChange={(event) => updateField('nome', event.target.value)} placeholder="Ex.: Supermercado" /></label>
             <div className="form-row">
-              <label><span>Valor *</span><input required min="0.01" step="0.01" type="number" value={form.valor} onChange={(event) => updateField('valor', event.target.value)} placeholder="0,00" /></label>
+              <label><span>Valor *</span><input required type="text" inputMode="decimal" autoComplete="off" value={form.valor} onChange={(event) => updateField('valor', event.target.value)} placeholder="0,00" /></label>
               <label><span>Data *</span><input required type="date" value={form.data} onChange={(event) => updateField('data', event.target.value)} /></label>
             </div>
             <label><span>Categoria</span><CategoryField categories={categories} setCategories={setCategories} value={String(form.categoria_id)} onChange={(value) => updateField('categoria_id', value)} /></label>

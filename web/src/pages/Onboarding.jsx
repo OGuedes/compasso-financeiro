@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Briefcase, Check, Sparkles, User, Users } from 'lucide-react'
 import { ErrorState, LoadingState } from '../components/Feedback'
 import AppearanceSettings from '../components/AppearanceSettings'
+import TrustedDevices from '../components/TrustedDevices'
 import PageHeader from '../components/PageHeader'
 import { useProfileTools } from '../context/ProfileToolsContext'
 import api from '../services/api'
@@ -91,6 +92,7 @@ export default function Onboarding({ mode = 'welcome' }) {
         </div>
       </section>
       {!welcome && <AppearanceSettings />}
+      {!welcome && <TrustedDevices />}
     </>
   )
 }
