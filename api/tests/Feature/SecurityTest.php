@@ -178,3 +178,14 @@ it('CORS responde à origem do site', function () {
     $this->withHeaders(['Origin' => 'https://app.exemplo.com'])->getJson('/api/v1/health')
         ->assertHeader('Access-Control-Allow-Origin', 'https://app.exemplo.com');
 });
+
+it('errar a senha não trava o código do 2FA (contadores separados)', function () {
+    foreach (range(1, 5) as $_) {
+        $this->postJson('/api/v1/login', ['email' => 'ninguem@example.com', 'password' => 'errada'])->assertStatus(401);
+    }
+    $this->postJson('/api/v1/login', ['email' => 'ninguem@example.com', 'password' => 'errada'])->assertStatus(429);
+
+    $user = App\Models\User::factory()->create();
+    $pending = App\Support\TwoFactorTokens::issuePending($user);
+    $this->withToken($pending)->postJson('/api/v1/2fa/setup')->assertOk();
+});

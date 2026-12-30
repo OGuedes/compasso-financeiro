@@ -59,6 +59,7 @@ export function PrefsProvider({ children }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook do próprio contexto
 export function usePrefs() {
   return useContext(PrefsContext)
 }

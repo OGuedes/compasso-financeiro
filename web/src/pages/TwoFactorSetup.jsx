@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Phone, Download, AlertCircle, Check, ArrowLeft, RotateCw } from 'lucide-react'
+import { Check, ArrowLeft, RotateCw } from 'lucide-react'
 import QRCode from 'qrcode'
 import { finishTwoFactor, twoFactorSetup, twoFactorVerify } from '../services/api'
 import PageHeader from '../components/PageHeader'

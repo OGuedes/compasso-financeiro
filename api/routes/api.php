@@ -35,15 +35,15 @@ Route::prefix('v1')->group(function () {
         ->middleware('signed')->name('attachments.file');
 
     // Autenticação (sem autenticação prévia)
-    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:3,1');
-    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:5,1');
+    Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:register');
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:login');
     Route::post('/logout', [LogoutController::class, 'destroy'])->middleware('auth:sanctum');
 
     // Verificação de e-mail
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify']);
 
     // 2FA
-    Route::middleware(['auth:sanctum', '2fa.pending', 'throttle:5,1'])->prefix('2fa')->group(function () {
+    Route::middleware(['auth:sanctum', '2fa.pending', 'throttle:two-factor'])->prefix('2fa')->group(function () {
         Route::post('/setup', [TwoFactorController::class, 'setup']);
         Route::post('/verify', [TwoFactorController::class, 'verify']);
         Route::post('/recovery', [TwoFactorController::class, 'recovery']);
@@ -51,11 +51,11 @@ Route::prefix('v1')->group(function () {
 
     // Usuário master (D27): login com GitHub/Google + 2FA; painel sem dados financeiros.
     Route::prefix('admin')->group(function () {
-        Route::get('/auth/{provider}/redirect', [AdminAuthController::class, 'redirect'])->middleware('throttle:10,1');
-        Route::get('/auth/{provider}/callback', [AdminAuthController::class, 'callback'])->middleware('throttle:10,1');
-        Route::post('/auth/exchange', [AdminAuthController::class, 'exchange'])->middleware('throttle:10,1');
+        Route::get('/auth/{provider}/redirect', [AdminAuthController::class, 'redirect'])->middleware('throttle:admin-auth');
+        Route::get('/auth/{provider}/callback', [AdminAuthController::class, 'callback'])->middleware('throttle:admin-auth');
+        Route::post('/auth/exchange', [AdminAuthController::class, 'exchange'])->middleware('throttle:admin-auth');
 
-        Route::middleware(['auth:sanctum', 'ensure.2fa', 'ensure.admin', 'throttle:60,1'])->group(function () {
+        Route::middleware(['auth:sanctum', 'ensure.2fa', 'ensure.admin', 'throttle:admin'])->group(function () {
             Route::get('/overview', [AdminController::class, 'overview']);
             Route::get('/users', [AdminController::class, 'users']);
             Route::get('/fiscal', [AdminController::class, 'fiscalIndex']);
@@ -95,7 +95,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Perfis (PF/PJ) com isolamento por perfil ativo
-    Route::middleware(['auth:sanctum', 'ensure.2fa', 'account.standing', 'throttle:60,1', 'active.profile', 'log.access'])->group(function () {
+    Route::middleware(['auth:sanctum', 'ensure.2fa', 'account.standing', 'throttle:api', 'active.profile', 'log.access'])->group(function () {
         Route::get('/profiles', [ProfileController::class, 'index']);
         Route::post('/profiles', [ProfileController::class, 'store']);
         Route::get('/profiles/{profile}', [ProfileController::class, 'show']);

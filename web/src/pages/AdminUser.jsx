@@ -4,7 +4,7 @@ import { ArrowLeft, Ban, Eye, KeyRound, LogOut, ShieldCheck, Unlock } from 'luci
 import api from '../services/api'
 import { dateLabel, money, monthLabel } from '../utils/format'
 import { ErrorState, LoadingState } from '../components/Feedback'
-import { useAdminGuard } from './Admin'
+import { useAdminGuard } from '../hooks/useAdminGuard'
 
 const thisMonth = () => new Date().toISOString().slice(0, 7)
 

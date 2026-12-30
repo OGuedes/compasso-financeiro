@@ -4,6 +4,7 @@ import { AlertTriangle, AppWindow, BadgeCheck, ScrollText, CheckCircle2, Github,
 import api, { clearSession, startPendingSession } from '../services/api'
 import { moneyFromCents } from '../utils/format'
 import { ErrorState, LoadingState } from '../components/Feedback'
+import { useAdminGuard } from '../hooks/useAdminGuard'
 
 const ERRORS = {
   sessao: 'A sessão de login expirou. Tente de novo.',
@@ -12,17 +13,6 @@ const ERRORS = {
   expirou: 'A sessão de administrador expirou (8 horas). Entre de novo.',
 }
 
-/** Sessão do master vencida ou revogada: volta para a entrada pedindo login e 2FA de novo. */
-export function useAdminGuard() {
-  const navigate = useNavigate()
-  return useCallback((err) => {
-    if (err?.response?.status !== 401 && err?.response?.status !== 403) return false
-    clearSession()
-    localStorage.removeItem('compasso_admin_login')
-    navigate('/admin?erro=expirou', { replace: true })
-    return true
-  }, [navigate])
-}
 
 function GoogleMark() {
   return (

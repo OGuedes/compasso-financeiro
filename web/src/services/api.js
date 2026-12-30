@@ -48,7 +48,10 @@ api.interceptors.response.use(
     error.userMessage = fieldMessage || error.response?.data?.error?.message || 'Não foi possível falar com o servidor. Tente novamente.'
     // Termos novos ou exclusão pendente (T-101): leva para a tela da conta.
     const code = error.response?.data?.error?.code
-    if ((code === 'terms_required' || code === 'account_frozen') && !window.location.hash.startsWith('#/conta/pendente')) {
+    // Não redireciona nas páginas públicas: a pessoa precisa conseguir ler os termos antes de aceitar.
+    const path = window.location.hash.replace(/^#/, '').split('?')[0]
+    const exempt = ['/conta/pendente', '/termos', '/privacidade', '/login', '/register', '/admin'].includes(path)
+    if ((code === 'terms_required' || code === 'account_frozen') && !exempt) {
       window.location.hash = '#/conta/pendente'
     }
     return Promise.reject(error)

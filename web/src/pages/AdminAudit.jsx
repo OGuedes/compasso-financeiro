@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, ScrollText } from 'lucide-react'
 import api from '../services/api'
 import { LoadingState } from '../components/Feedback'
-import { useAdminGuard } from './Admin'
+import { useAdminGuard } from '../hooks/useAdminGuard'
 
 const LABELS = {
   'auth.provider_ok': 'Entrou pelo provedor',

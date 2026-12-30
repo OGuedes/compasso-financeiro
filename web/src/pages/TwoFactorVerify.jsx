@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { Phone, AlertCircle, Key, ArrowLeft } from 'lucide-react'
 import { twoFactorVerify, twoFactorRecovery, finishTwoFactor } from '../services/api'
 import PageHeader from '../components/PageHeader'
-import { ErrorState } from '../components/Feedback'
 
 export default function TwoFactorVerify() {
   const email = localStorage.getItem('compasso_2fa_email') ?? ''

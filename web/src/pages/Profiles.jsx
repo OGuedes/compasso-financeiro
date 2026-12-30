@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { User, Plus, ArrowLeft, RotateCw, ShieldCheck } from 'lucide-react'
+import { Plus, RotateCw, ShieldCheck } from 'lucide-react'
 import api, { clearSession, logout } from '../services/api'
 import PageHeader from '../components/PageHeader'
 import { ErrorState, LoadingState } from '../components/Feedback'
@@ -40,7 +40,7 @@ export default function Profiles() {
   async function handleLogout() {
     try {
       await logout()
-    } catch (_) {}
+    } catch { /* sessão já encerrada no servidor */ }
     clearSession()
     localStorage.removeItem('compasso_active_profile')
     localStorage.removeItem('compasso_active_profile_type')

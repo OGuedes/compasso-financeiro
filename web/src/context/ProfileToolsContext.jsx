@@ -34,11 +34,13 @@ export function ProfileToolsProvider({ children }) {
   return <ProfileToolsContext.Provider value={{ info, loading, refresh, setInfo }}>{children}</ProfileToolsContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook do próprio contexto
 export function useProfileTools() {
   return useContext(ProfileToolsContext)
 }
 
 /** Ferramenta ligada no perfil ativo? Sem dados ainda, não esconde nada. */
+// eslint-disable-next-line react-refresh/only-export-components -- hook do próprio contexto
 export function useHasTool() {
   const { info } = useProfileTools()
   return (tool) => !tool || !info || Boolean(info.tools[tool])

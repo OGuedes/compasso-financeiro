@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { User, Mail, ArrowLeft } from 'lucide-react'
+import { User, ArrowLeft } from 'lucide-react'
 import api from '../services/api'
 import PageHeader from '../components/PageHeader'
-import { ErrorState } from '../components/Feedback'
 
 export default function CreateProfile() {
   const [name, setName] = useState('')
