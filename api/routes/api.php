@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Attachment\AttachmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -18,6 +19,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::get('/health', fn () => response()->json(['status' => 'ok']));
+
+    // Arquivo do comprovante: sem login, autorizado só pela assinatura (15 min)
+    Route::get('/attachments/{attachment}/file', [AttachmentController::class, 'file'])
+        ->middleware('signed')->name('attachments.file');
 
     // Autenticação (sem autenticação prévia)
     Route::post('/register', [RegisterController::class, 'store']);
@@ -74,6 +79,9 @@ Route::prefix('v1')->group(function () {
 
         Route::get('/summary', [SummaryController::class, 'show']);
         Route::get('/alerts', [ExpenseController::class, 'alerts']);
+
+        Route::post('/attachments', [AttachmentController::class, 'store']);
+        Route::get('/attachments/{id}/download', [AttachmentController::class, 'download']);
 
         Route::get('/debts', [DebtController::class, 'index']);
         Route::post('/debts', [DebtController::class, 'store']);

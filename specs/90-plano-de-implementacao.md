@@ -16,7 +16,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 
 ## Marco A — Fundação (T-001 a T-004)
 
-### T-001: Git init + estrutura de pastas (PROTÓTIPO)
+### T-001: Git init + estrutura de pastas (PROTÓTIPO) — ✅ feito
 
 **Dependências:** nenhuma.
 **Arquivos que cria:**
@@ -28,7 +28,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** nenhum (estrutura).
 **Definição de pronto:** `git init` feito, `main` branch, `.gitignore` ignora `.env`, `vendor/`, `node_modules/`, `.env`.
 
-### T-002: Docker Compose (api, nginx, postgres, redis, mailpit) (PROTÓTIPO)
+### T-002: Docker Compose (api, nginx, postgres, redis, mailpit) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-001.
 **Arquivos que cria:**
@@ -40,7 +40,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** `docker compose up` sobe os 5 containers; `curl http://localhost:8000` responde; Mailpit em `http://localhost:8025`.
 **Definição de pronto:** todos os containers saudáveis e API acessível.
 
-### T-003: Laravel API base + Sanctum (PROTÓTIPO)
+### T-003: Laravel API base + Sanctum (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-002.
 **Arquivos que cria/altera:**
@@ -54,7 +54,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** pest passa (suíte vazia inicial).
 **Definição de pronto:** `php artisan serve` (ou via Docker) responde; Sanctum instalado; Pest configurado.
 
-### T-004: React base (cópia do antigo, sem localApi.js/offline/android) (PROTÓTIPO)
+### T-004: React base (cópia do antigo, sem localApi.js/offline/android) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-003.
 **Arquivos que cria/altera:**
@@ -72,7 +72,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 
 ## Marco B — Autenticação e 2FA (T-005 a T-009)
 
-### T-005: Tabela users + migrations + seed (PROTÓTIPO)
+### T-005: Tabela users + migrations + seed (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-003.
 **Arquivos que cria:**
@@ -84,7 +84,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** Pest: migration cria tabela users com colunas esperadas.
 **Definição de pronto:** `php artisan migrate` cria as tabelas; User model com Sanctum HasApiTokens.
 
-### T-006: Cadastro, login, verificação de e-mail (PROTÓTIPO)
+### T-006: Cadastro, login, verificação de e-mail (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-005.
 **Arquivos que cria/altera:**
@@ -101,7 +101,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: login sem corpo retorna 422.
 **Definição de pronto:** cadastro e login funcionam via API; Mailpit captura o e-mail de verificação.
 
-### T-007: 2FA TOTP obrigatório (setup, verify, recovery) (PROTÓTIPO)
+### T-007: 2FA TOTP obrigatório (setup, verify, recovery) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-006.
 **Arquivos que cria/altera:**
@@ -118,7 +118,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: 2FA não pode ser pulado (request direto a rota protegida sem token de 2FA → 403).
 **Definição de pronto:** 2FA TOTP de verdade (pragmarx/google2fa-laravel), não simulado; rotas financeiras bloqueadas sem 2FA.
 
-### T-008: Dispositivos confiáveis (30 dias / 7 dias escritório) (PROTÓTIPO — 30 dias)
+### T-008: Dispositivos confiáveis (30 dias / 7 dias escritório) (PROTÓTIPO — 30 dias) — ✅ feito
 
 **Dependências:** T-007.
 **Arquivos que cria/altera:**
@@ -129,7 +129,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** Pest: dispositivo confiável expira em 30 dias (verifica `expires_at`).
 **Definição de pronto:** dispositivo marcado como confiável após 2FA, com expiração.
 
-### T-009: Frontend: telas de cadastro, login, 2FA (PROTÓTIPO)
+### T-009: Frontend: telas de cadastro, login, 2FA (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-006, T-007, T-004.
 **Arquivos que cria/altera:**
@@ -146,7 +146,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 
 ## Marco C — Perfis com isolamento (T-010 a T-013)
 
-### T-010: Tabelas profiles, profile_tools + migrations (PROTÓTIPO)
+### T-010: Tabelas profiles, profile_tools + migrations (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-005.
 **Arquivos que cria:**
@@ -159,7 +159,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** Pest: perfil PF com CPF, perfil PJ com CNPJ; unique de CPF/CNPJ.
 **Definição de pronto:** migrations rodam; Profile tem global scope por profile_id.
 
-### T-011: CRUD de perfis + switch de perfil (PROTÓTIPO)
+### T-011: CRUD de perfis + switch de perfil (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-010.
 **Arquivos que cria/altera:**
@@ -173,7 +173,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: switch de perfil isola dados (gastos do perfil 1 não aparecem no perfil 2).
 **Definição de pronto:** CRUD de perfis com policy; switch de perfil gera novo token com active_profile_id.
 
-### T-012: access_logs table + middleware de registro (PROTÓTIPO)
+### T-012: access_logs table + middleware de registro (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-010.
 **Arquivos que cria:**
@@ -186,7 +186,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: access_log não pode ser update/delete via API.
 **Definição de pronto:** access_logs gravado em rotas financeiras; imutável.
 
-### T-013: Frontend: lista de perfis, criar perfil, trocar perfil (PROTÓTIPO)
+### T-013: Frontend: lista de perfis, criar perfil, trocar perfil (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-011, T-004.
 **Arquivos que cria/altera:**
@@ -202,7 +202,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 
 ## Marco D — Funções financeiras migradas (T-014 a T-020)
 
-### T-014: Tabelas categories, incomes, expenses, purchases, savings_goals, debts (PROTÓTIPO)
+### T-014: Tabelas categories, incomes, expenses, purchases, savings_goals, debts (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-010.
 **Arquivos que cria:**
@@ -213,7 +213,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** Pest: cada tabela tem profile_id, índices, checks (valor >= 0, mês YYYY-MM, etc.).
 **Definição de pronto:** migrations rodam; modelos com escopo de perfil.
 
-### T-015: Renda (CRUD + upsert por descrição/mês) (PROTÓTIPO)
+### T-015: Renda (CRUD + upsert por descrição/mês) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-014.
 **Arquivos que cria/altera:**
@@ -228,7 +228,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: isolamento — usuário A não vê renda de usuário B.
 **Definição de pronto:** renda funciona com upsert por (descrição, mês) e isolamento de perfil.
 
-### T-016: Gastos fixos (CRUD, toggle pago, cópia de recorrentes) (PROTÓTIPO)
+### T-016: Gastos fixos (CRUD, toggle pago, cópia de recorrentes) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-014.
 **Arquivos que cria/altera:**
@@ -242,7 +242,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: isolamento.
 **Definição de pronto:** gastos fixos com toggle pago, edição e cópia de recorrentes sem duplicar.
 
-### T-017: Compras eventuais (CRUD) (PROTÓTIPO)
+### T-017: Compras eventuais (CRUD) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-014.
 **Arquivos que cria/altera:**
@@ -255,7 +255,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: isolamento.
 **Definição de pronto:** compras eventuais CRUD com isolamento.
 
-### T-018: Meta de economia + Resumo do mês + Alertas (PROTÓTIPO)
+### T-018: Meta de economia + Resumo do mês + Alertas (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-014, T-015, T-016, T-017.
 **Arquivos que cria/altera:**
@@ -271,7 +271,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: isolamento.
 **Definição de pronto:** resumo calcula saldo descontando a meta; situação 'ok'/'estourado'; alertas de vencimento.
 
-### T-019: Dívidas (CRUD, pagamento de parcela, saldo devedor) (PROTÓTIPO)
+### T-019: Dívidas (CRUD, pagamento de parcela, saldo devedor) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-014.
 **Arquivos que cria/altera:**
@@ -286,7 +286,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: isolamento.
 **Definição de pronto:** dívidas com parcelas, saldo devedor, pagamento de parcela e situação aberta/quitada.
 
-### T-020: Frontend: Dashboard, Renda/Meta, Gastos, Compras, Dívidas, mês de referência (PROTÓTIPO)
+### T-020: Frontend: Dashboard, Renda/Meta, Gastos, Compras, Dívidas, mês de referência (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-015 a T-019, T-004.
 **Arquivos que cria/altera (copiar e adaptar do antigo):**
@@ -307,7 +307,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 
 ## Marco E — Comprovantes (T-021 a T-023)
 
-### T-021: Tabela attachments + modelo (PROTÓTIPO)
+### T-021: Tabela attachments + modelo (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-010.
 **Arquivos que cria:**
@@ -317,7 +317,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 **Testes:** Pest: attachment tem profile_id, mime_type, file_size, file_path.
 **Definição de pronto:** tabela attachments criada.
 
-### T-022: Upload de comprovante + download por link assinado (PROTÓTIPO)
+### T-022: Upload de comprovante + download por link assinado (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-021.
 **Arquivos que cria/altera:**
@@ -334,7 +334,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - Pest: usuário não baixa anexo de outro perfil.
 **Definição de pronto:** upload e download de comprovantes funcionam, com validação de tipo/tamanho e link assinado.
 
-### T-023: Frontend: anexar comprovante (usado no IR e DAS) (PROTÓTIPO)
+### T-023: Frontend: anexar comprovante (usado no IR e DAS) (PROTÓTIPO) — ✅ feito
 
 **Dependências:** T-022.
 **Arquivos que cria/altera:**

@@ -49,3 +49,15 @@ export function twoFactorRecovery(recoveryCode) {
 }
 
 export default api
+
+export function uploadAttachment(file, { attachableType, attachableId } = {}) {
+  const form = new FormData()
+  form.append('file', file)
+  if (attachableType) form.append('attachable_type', attachableType)
+  if (attachableId) form.append('attachable_id', attachableId)
+  return api.post('/attachments', form, { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60000 })
+}
+
+export function attachmentLink(id) {
+  return api.get(`/attachments/${id}/download`)
+}
