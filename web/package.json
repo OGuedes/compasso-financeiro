@@ -10,6 +10,7 @@
     "lint": "eslint . --max-warnings=0"
   },
   "dependencies": {
+    "@fontsource-variable/inter-tight": "^6.0.1",
     "@fontsource-variable/manrope": "^5.1.1",
     "axios": "^1.7.9",
     "lucide-react": "^0.468.0",

@@ -1,13 +1,7 @@
 /* Painel V2 (modelo do Gustavo, painel-v2.html) adaptado ao Compasso.
    Tudo sob .pv2 para não vazar para as outras telas. Destaque = verde do Compasso. */
 .pv2 {
-  --accent: var(--green, #1f7a62); --accent-2: #4fb58f;
-  --card: #ffffff; --soft: #f3f1ec; --soft2: #e9e6df; --line: #ebe8e1;
-  --ink: var(--forest, #12372f); --ink-2: #4f5c57; --muted2: #8d8a84;
-  --up: #14805e; --up-bg: #def3ea; --down: #c23b3b; --down-bg: #fbe3e1;
-  --ease: cubic-bezier(.22,1,.36,1); --spring: cubic-bezier(.34,1.56,.64,1);
-  --shadow: 0 1px 2px rgba(20,20,20,.03), 0 20px 40px -32px rgba(20,20,20,.25);
-  --r: 28px;
+  --muted2: var(--muted);
   display: grid; gap: 20px; min-width: 0; color: var(--ink); font-feature-settings: "tnum";
 }
 @keyframes pv2-up { from { opacity: 0; transform: translateY(24px) scale(.98) } }

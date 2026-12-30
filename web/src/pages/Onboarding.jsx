@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Briefcase, Check, Sparkles, User, Users } from 'lucide-react'
 import { ErrorState, LoadingState } from '../components/Feedback'
+import AppearanceSettings from '../components/AppearanceSettings'
 import PageHeader from '../components/PageHeader'
 import { useProfileTools } from '../context/ProfileToolsContext'
 import api from '../services/api'
@@ -89,6 +90,7 @@ export default function Onboarding({ mode = 'welcome' }) {
           <button className="button primary" disabled={saving} onClick={save}>{saving ? 'Salvando…' : welcome ? 'Começar' : 'Salvar ferramentas'}</button>
         </div>
       </section>
+      {!welcome && <AppearanceSettings />}
     </>
   )
 }

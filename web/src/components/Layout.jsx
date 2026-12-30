@@ -1,7 +1,10 @@
-import { BarChart3, Building2, CalendarDays, CreditCard, FileHeart, HandCoins, House, Landmark, ReceiptText, Settings } from 'lucide-react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { BarChart3, Building2, Compass, CreditCard, FileHeart, HandCoins, House, Landmark, LogOut, Moon, ReceiptText, Search, Settings, Sun, Users } from 'lucide-react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useMonth } from '../context/MonthContext'
+import { usePrefs } from '../context/PrefsContext'
 import { useHasTool, useProfileTools } from '../context/ProfileToolsContext'
+import { clearSession, logout as apiLogout } from '../services/api'
 import { monthLabel } from '../utils/format'
 
 const navigation = [
@@ -10,63 +13,168 @@ const navigation = [
   { to: '/compras', label: 'Compras', icon: CreditCard },
   { to: '/renda-meta', label: 'Renda e meta', icon: Landmark },
   { to: '/dividas', label: 'Dívidas', icon: HandCoins },
-  { to: '/ir/bens', label: 'Meus bens', icon: House, tool: 'ir' },
+  { to: '/ir/bens', label: 'Meus bens', icon: House, tool: 'ir', sep: true },
   { to: '/ir/dedutiveis', label: 'Dedutíveis', icon: FileHeart, tool: 'ir' },
   { to: '/das', label: 'DAS e faturamento', icon: Building2, tool: 'das', onlyPj: true },
-  { to: '/configuracoes', label: 'Configurações', icon: Settings },
+  { to: '/configuracoes', label: 'Configurações', icon: Settings, sep: true },
 ]
+
+function Intro() {
+  const [state, setState] = useState(() => (sessionStorage.getItem('compasso_intro') ? 'done' : 'show'))
+  useEffect(() => {
+    if (state !== 'show') return undefined
+    sessionStorage.setItem('compasso_intro', '1')
+    const a = setTimeout(() => setState('leaving'), 1300)
+    const b = setTimeout(() => setState('done'), 1800)
+    return () => { clearTimeout(a); clearTimeout(b) }
+  }, [state])
+  if (state === 'done') return null
+  return (
+    <div className={`v2-boot ${state === 'leaving' ? 'leaving' : ''}`} aria-hidden="true">
+      <div><span className="v2-mark"><Compass size={44} /></span><strong>Compasso</strong><small>seu mês, em perspectiva</small></div>
+    </div>
+  )
+}
+
+function CommandPalette({ items, onClose }) {
+  const navigate = useNavigate()
+  const { prefs, update } = usePrefs()
+  const [query, setQuery] = useState('')
+  const [hl, setHl] = useState(0)
+  const actions = useMemo(() => [
+    ...items.map((i) => ({ label: i.label, hint: 'ir', icon: i.icon, run: () => navigate(i.to) })),
+    { label: 'Trocar de perfil', hint: 'ir', icon: Users, run: () => navigate('/perfis') },
+    { label: prefs.theme === 'dark' ? 'Tema claro' : 'Tema escuro', hint: 'tema', icon: prefs.theme === 'dark' ? Sun : Moon, run: () => update({ theme: prefs.theme === 'dark' ? 'light' : 'dark' }, 'Tema alterado') },
+  ], [items, navigate, prefs.theme, update])
+  const q = query.trim().toLowerCase()
+  const results = actions.filter((a) => a.label.toLowerCase().includes(q))
+
+  function run(action) { onClose(); action.run() }
+  function onKey(event) {
+    if (event.key === 'ArrowDown') { event.preventDefault(); setHl((h) => Math.min(h + 1, results.length - 1)) }
+    if (event.key === 'ArrowUp') { event.preventDefault(); setHl((h) => Math.max(h - 1, 0)) }
+    if (event.key === 'Enter' && results[hl]) run(results[hl])
+    if (event.key === 'Escape') onClose()
+  }
+
+  return (
+    <div className="v2-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="v2-cmdk" role="dialog" aria-label="Buscar">
+        <label><Search size={20} /><input autoFocus placeholder="Buscar telas e ações…" value={query} onChange={(e) => { setQuery(e.target.value); setHl(0) }} onKeyDown={onKey} /></label>
+        <div className="res">
+          {results.length === 0 && <p className="none">Nada encontrado.</p>}
+          {results.map((a, i) => { const Icon = a.icon; return (
+            <button key={a.label} className={`it ${i === hl ? 'hl' : ''}`} onMouseEnter={() => setHl(i)} onClick={() => run(a)}><Icon size={18} />{a.label}<small>{a.hint}</small></button>
+          ) })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Popover({ anchor, onClose, children }) {
+  const ref = useRef(null)
+  const [pos, setPos] = useState(null)
+  useLayoutEffect(() => {
+    const r = anchor.getBoundingClientRect()
+    const w = 280
+    setPos({ top: r.bottom + 10, left: Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) })
+  }, [anchor])
+  useEffect(() => {
+    const close = (e) => { if (e.type === 'keydown' ? e.key === 'Escape' : !ref.current?.contains(e.target) && !anchor.contains(e.target)) onClose() }
+    document.addEventListener('mousedown', close); document.addEventListener('keydown', close); window.addEventListener('resize', onClose)
+    return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close); window.removeEventListener('resize', onClose) }
+  }, [anchor, onClose])
+  return pos && <div ref={ref} className="v2-pop" style={pos}>{children}</div>
+}
 
 export default function Layout({ children }) {
   const { month, setMonth } = useMonth()
-  useLocation() // relê o perfil ativo a cada troca de tela
+  const location = useLocation()
+  const navigate = useNavigate()
   const { info } = useProfileTools()
+  const { prefs, update } = usePrefs()
   const hasTool = useHasTool()
   const isPj = (info?.profile.type ?? localStorage.getItem('compasso_active_profile_type')) === 'pj'
   const items = navigation.filter((item) => (!item.onlyPj || isPj) && hasTool(item.tool))
+  const [cmdk, setCmdk] = useState(false)
+  const [menu, setMenu] = useState(null)
+  const dockRef = useRef(null)
+  const [ind, setInd] = useState(null)
+  const profileName = info?.profile.name ?? 'Escolher perfil'
+
+  useEffect(() => {
+    const onKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmdk((v) => !v) } }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // Indicador do dock desliza até o item ativo.
+  useLayoutEffect(() => {
+    const active = dockRef.current?.querySelector('.v2-dk.active')
+    setInd(active ? active.offsetLeft : null)
+    active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [location.pathname, items.length])
+
+  async function logout() {
+    try { await apiLogout() } catch { /* sessão já expirada */ }
+    clearSession(); navigate('/login')
+  }
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <NavLink className="brand" to="/" aria-label="Compasso, página inicial">
-          <span className="brand-mark" aria-hidden="true"><span /></span>
-          <span><strong>Compasso</strong><small>Seu mês, em perspectiva</small></span>
-        </NavLink>
-        <nav className="main-nav" aria-label="Navegação principal">
-          {items.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} end={to === '/'}>
-              <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
-        <div className="sidebar-note">
-          <CalendarDays size={18} aria-hidden="true" />
-          <span>Planejamento de<br /><strong>{monthLabel(month)}</strong></span>
-        </div>
-      </aside>
-
-      <div className="workspace">
-        <header className="topbar">
-          <div>
-            <span className="mobile-brand">Compasso</span>
-            <p className="month-context">Planejamento mensal</p>
-          </div>
-          <label className="month-picker">
-            <span>Mês de referência</span>
-            <input type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
+    <div className="v2-app">
+      <Intro />
+      <div className="v2-wrap">
+        <header className="v2-top">
+          <NavLink className="v2-brand" to="/" aria-label="Compasso, visão geral"><span className="v2-mark"><Compass size={22} /></span><span className="nm">Compasso</span></NavLink>
+          <button className="v2-pill v2-profile" onClick={(e) => setMenu({ kind: 'profile', anchor: e.currentTarget })}>
+            <span className="dot">{isPj ? 'PJ' : 'PF'}</span><span className="lbl">{profileName}</span>
+          </button>
+          <span className="v2-spacer" />
+          <label className="v2-pill v2-month">
+            <span className="lbl">Mês</span><span className="chip">{monthLabel(month)}</span>
+            <input type="month" aria-label="Mês de referência" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
           </label>
+          <div className="v2-icons">
+            <button className="v2-ib" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)" onClick={() => setCmdk(true)}><Search size={20} /></button>
+            <button className="v2-ib" aria-label={prefs.theme === 'dark' ? 'Tema claro' : 'Tema escuro'} onClick={() => update({ theme: prefs.theme === 'dark' ? 'light' : 'dark' }, prefs.theme === 'dark' ? 'Tema claro' : 'Tema escuro')}>{prefs.theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}</button>
+          </div>
+          <button className="v2-avatar" aria-label="Sua conta" onClick={(e) => setMenu({ kind: 'me', anchor: e.currentTarget })}><span>{profileName.trim()[0]?.toUpperCase() ?? 'C'}</span></button>
         </header>
-        <main className="content">{children}</main>
+        <main className="v2-main" key={location.pathname}>{children}</main>
       </div>
 
-      <nav className="mobile-nav" aria-label="Navegação móvel">
-        {items.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} aria-label={label}>
-            <Icon size={20} aria-hidden="true" />
-            <span>{label === 'Visão geral' ? 'Resumo' : label.replace(' fixos', '').replace(' e faturamento', '')}</span>
-          </NavLink>
-        ))}
+      <nav className="v2-dock" aria-label="Navegação principal">
+        <div className="v2-dock-in" ref={dockRef}>
+          <span className="v2-dind" style={{ transform: `translateX(${ind ?? 0}px)`, opacity: ind === null ? 0 : 1 }} />
+          {items.map(({ to, label, icon: Icon, sep }) => (
+            <span key={to} style={{ display: 'contents' }}>
+              {sep && <span className="v2-dsep" />}
+              <NavLink to={to} end={to === '/'} className={({ isActive }) => `v2-dk ${isActive ? 'active' : ''}`} aria-label={label}>
+                <Icon size={20} strokeWidth={1.8} aria-hidden="true" /><span className="dt">{label}</span>
+              </NavLink>
+            </span>
+          ))}
+        </div>
       </nav>
+
+      {cmdk && <CommandPalette items={items} onClose={() => setCmdk(false)} />}
+      {menu && (
+        <Popover anchor={menu.anchor} onClose={() => setMenu(null)}>
+          {menu.kind === 'profile' ? (<>
+            <h4>Perfil ativo</h4>
+            <button className="it on" style={{ '--i': 0 }}>{profileName}<small>{isPj ? 'Empresa' : 'Pessoal'}</small></button>
+            <hr />
+            <button className="it" style={{ '--i': 1 }} onClick={() => { setMenu(null); navigate('/perfis') }}><Users size={18} />Trocar ou criar perfil</button>
+          </>) : (<>
+            <h4>Sua conta</h4>
+            <button className="it" style={{ '--i': 0 }} onClick={() => { setMenu(null); navigate('/configuracoes') }}><Settings size={18} />Configurações e visual</button>
+            <button className="it" style={{ '--i': 1 }} onClick={() => { setMenu(null); navigate('/perfis') }}><Users size={18} />Perfis</button>
+            <hr />
+            <button className="it danger" style={{ '--i': 2 }} onClick={logout}><LogOut size={18} />Sair</button>
+          </>)}
+        </Popover>
+      )}
     </div>
   )
 }
