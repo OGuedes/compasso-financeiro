@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react'
 
 /** Preferências visuais (tema, destaque, animações, cor própria, cantos) + toasts com Desfazer. */
 const DEFAULTS = { theme: 'light', accent: 'compasso', motion: 'on', customAccent: '', radius: 28 }
@@ -14,7 +14,7 @@ export function PrefsProvider({ children }) {
   const [toasts, setToasts] = useState([])
   const seq = useRef(0)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.theme = prefs.theme
     root.dataset.accent = prefs.accent

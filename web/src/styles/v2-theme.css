@@ -112,12 +112,15 @@ body { background: var(--page); color: var(--ink); font-family: var(--font); -we
 .v2-toast button { height: 30px; padding: 0 13px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--on-solid) 16%, transparent); color: inherit; font-weight: 700; font-size: 13px; }
 
 /* intro (uma vez por sessão) */
-.v2-boot { position: fixed; inset: 0; z-index: 100; background: #0b0d18; display: grid; place-items: center; transition: opacity .5s var(--ease); }
+.v2-boot { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; transition: opacity .5s var(--ease);
+  background: radial-gradient(70% 55% at 50% 40%, color-mix(in srgb, var(--accent) 22%, var(--page)), var(--page) 70%); }
 .v2-boot.leaving { opacity: 0; pointer-events: none; }
-.v2-boot div { display: grid; justify-items: center; gap: 18px; color: #e6e9ff; }
-.v2-boot .v2-mark { width: 96px; height: 96px; background: #fff; color: #0b0d18; animation: v2-pop .6s var(--spring) both; }
+.v2-boot div { display: grid; justify-items: center; gap: 18px; color: var(--ink); }
+.v2-boot .v2-mark { width: 96px; height: 96px; color: var(--on-accent); animation: v2-pop .6s var(--spring) both;
+  background: radial-gradient(80% 60% at 70% 10%, color-mix(in srgb, var(--accent-2) 80%, #fff), transparent 70%), linear-gradient(165deg, color-mix(in srgb, var(--accent) 80%, #fff), color-mix(in srgb, var(--accent) 80%, #000));
+  box-shadow: 0 24px 50px -20px color-mix(in srgb, var(--accent) 70%, transparent); }
 .v2-boot strong { font-size: 28px; font-weight: 600; letter-spacing: -.6px; animation: v2-rise .7s var(--ease) .35s both; }
-.v2-boot small { font: 12px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #7f86b3; animation: v2-rise .7s var(--ease) .5s both; }
+.v2-boot small { font: 12px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); animation: v2-rise .7s var(--ease) .5s both; }
 
 /* cabeçalho de página e componentes das telas internas */
 .page-header { margin: 0 0 30px; align-items: flex-end; flex-wrap: wrap; }
