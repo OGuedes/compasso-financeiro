@@ -9,6 +9,19 @@ const ERRORS = {
   sessao: 'A sessão de login expirou. Tente de novo.',
   provedor: 'Não foi possível falar com o provedor de login. Tente de novo.',
   'nao-autorizado': 'Esta conta não está autorizada como administrador.',
+  expirou: 'A sessão de administrador expirou (8 horas). Entre de novo.',
+}
+
+/** Sessão do master vencida ou revogada: volta para a entrada pedindo login e 2FA de novo. */
+function useAdminGuard() {
+  const navigate = useNavigate()
+  return useCallback((err) => {
+    if (err?.response?.status !== 401 && err?.response?.status !== 403) return false
+    clearSession()
+    localStorage.removeItem('compasso_admin_login')
+    navigate('/admin?erro=expirou', { replace: true })
+    return true
+  }, [navigate])
 }
 
 function GoogleMark() {
@@ -82,6 +95,7 @@ const fromInput = (v, kind) => {
 }
 
 function FiscalEditor({ rows, onSaved }) {
+  const guard = useAdminGuard()
   const latest = rows[0]
   const [year, setYear] = useState(latest ? latest.year + 1 : new Date().getFullYear())
   const [form, setForm] = useState(null)
@@ -100,11 +114,11 @@ function FiscalEditor({ rows, onSaved }) {
       const body = Object.fromEntries(FISCAL_FIELDS.map(([k, , kind]) => [k, fromInput(form[k], kind)]))
       await api.put(`/admin/fiscal/${year}`, { ...body, confirm })
       onSaved(`Valores de ${year} ${confirm ? 'salvos e confirmados' : 'salvos (a confirmar)'}.`)
-    } catch (err) { setError(err.userMessage || 'Não foi possível salvar.') }
+    } catch (err) { if (!guard(err)) setError(err.userMessage || 'Não foi possível salvar.') }
   }
 
   async function confirmYear(y) {
-    try { await api.post(`/admin/fiscal/${y}/confirm`); onSaved(`Valores de ${y} confirmados.`) } catch (err) { setError(err.userMessage) }
+    try { await api.post(`/admin/fiscal/${y}/confirm`); onSaved(`Valores de ${y} confirmados.`) } catch (err) { if (!guard(err)) setError(err.userMessage) }
   }
 
   return (
@@ -145,6 +159,7 @@ function FiscalEditor({ rows, onSaved }) {
 /** Painel do master: avisos, valores fiscais e lista de usuários. Nenhum dado financeiro de usuário. */
 export function AdminPanel() {
   const navigate = useNavigate()
+  const guard = useAdminGuard()
   const [data, setData] = useState(null)
   const [fiscal, setFiscal] = useState([])
   const [users, setUsers] = useState(null)
@@ -158,14 +173,14 @@ export function AdminPanel() {
       const [o, f] = await Promise.all([api.get('/admin/overview'), api.get('/admin/fiscal')])
       setData(o.data); setFiscal(f.data)
     } catch (err) {
-      if (err.response?.status === 401 || err.response?.status === 403) { clearSession(); navigate('/admin', { replace: true }); return }
+      if (guard(err)) return
       setError(err.userMessage || 'Não foi possível carregar o painel.')
     }
-  }, [navigate])
+  }, [guard])
 
   const loadUsers = useCallback(async (term) => {
-    try { const { data: r } = await api.get('/admin/users', { params: term ? { q: term } : {} }); setUsers(r) } catch { setUsers({ data: [], meta: { total: 0 } }) }
-  }, [])
+    try { const { data: r } = await api.get('/admin/users', { params: term ? { q: term } : {} }); setUsers(r) } catch (err) { if (!guard(err)) setUsers({ data: [], meta: { total: 0 } }) }
+  }, [guard])
 
   useEffect(() => {
     if (!localStorage.getItem('compasso_token')) { navigate('/admin', { replace: true }); return }

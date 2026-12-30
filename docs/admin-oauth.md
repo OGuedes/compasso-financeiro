@@ -32,3 +32,29 @@ Vários: separe por vírgula. Depois de mudar o `.env`: `docker compose exec api
 3. Depois disso, cada entrada pede o código. A sessão dura 8 horas e não existe "confiar neste aparelho" para o master.
 
 Em produção, troque `localhost` pelos domínios reais nos dois apps e no `.env` (`FRONTEND_URL` e os `*_REDIRECT_URI`).
+
+## 5. Só você é master
+
+- Só entram as contas em `ADMIN_GITHUB_USERS` e `ADMIN_EMAILS` do `.env` **do servidor**. Nenhuma tela ou API do app transforma alguém em master.
+- O `.env` não vai para o GitHub. Quem tiver acesso ao servidor pode mudar a lista: proteja esse acesso (chave SSH, sem senha).
+- Mantenha o 2FA ligado também na sua conta do GitHub e do Google.
+- Toda entrada, tentativa negada e ação do master fica em `admin_audit_logs`.
+
+## 6. Se eu perder o acesso
+
+O master não tem senha no Compasso: o acesso é a conta GitHub/Google **mais** o código do autenticador.
+
+| Perdi… | O que fazer |
+|---|---|
+| O celular com o autenticador | Em "Segunda etapa", use **Usar código de recuperação**. Cada código vale uma vez. Depois reconfigure o autenticador. |
+| A conta do GitHub | Entre com o Google (e vice-versa). Por isso vale deixar os dois na lista. |
+| Celular **e** códigos de recuperação | No servidor: `docker compose exec api php artisan admin:reset-2fa` (confirma antes). Zera o 2FA e encerra todas as sessões; na próxima entrada o app pede para configurar o autenticador e mostra códigos novos. Fica registrado. |
+| As duas contas (GitHub e Google) | No servidor, troque `ADMIN_GITHUB_USERS`/`ADMIN_EMAILS` pela conta nova e rode `php artisan config:clear`. A conta nova vira master no primeiro login (com 2FA novo). |
+
+Guarde os códigos de recuperação fora do celular: num gerenciador de senhas ou impressos.
+
+## 7. Sessão e novo pedido do código
+
+- Cada entrada pede o código do autenticador. Não existe "confiar neste aparelho" para o master.
+- A sessão dura 8 horas. Depois disso qualquer ação no painel volta para `#/admin` com o aviso "A sessão de administrador expirou".
+- "Sair" encerra a sessão na hora.

@@ -108,3 +108,58 @@ it('master edita e confirma valores fiscais com registro', function () {
     expect(FiscalConfig::firstWhere('year', 2027)->confirmed_at)->not->toBeNull();
     expect(AdminAuditLog::pluck('action')->all())->toContain('fiscal.create', 'fiscal.confirm');
 });
+
+function makeMaster(): User
+{
+    $master = User::factory()->create(['email' => 'master@example.com']);
+    $master->forceFill(['is_admin' => true])->save();
+
+    return $master;
+}
+
+it('sessão do master expira em 8 horas e pede o 2FA de novo', function () {
+    $token = fullToken(makeMaster());
+    $this->withToken($token)->getJson('/api/v1/admin/overview')->assertOk();
+
+    $this->app['auth']->forgetGuards();
+    $this->travel(8)->hours();
+    $this->travel(1)->minutes();
+    $this->withToken($token)->getJson('/api/v1/admin/overview')->assertStatus(401);
+});
+
+it('master entra com código de recuperação, que só vale uma vez', function () {
+    $master = makeMaster();
+    $master->forceFill([
+        'two_factor_enabled' => true,
+        'two_factor_secret' => app('pragmarx.google2fa')->generateSecretKey(),
+        'recovery_codes' => json_encode([\Illuminate\Support\Facades\Hash::make('ABCD-EFGH')]),
+    ])->save();
+
+    $pending = \App\Support\TwoFactorTokens::issuePending($master);
+    $r = $this->withToken($pending)->postJson('/api/v1/2fa/recovery', ['recovery_code' => 'ABCD-EFGH'])->assertOk()->assertJsonPath('is_admin', true);
+    $this->app['auth']->forgetGuards();
+    $this->withToken($r->json('token'))->getJson('/api/v1/admin/overview')->assertOk();
+
+    $this->app['auth']->forgetGuards();
+    $again = \App\Support\TwoFactorTokens::issuePending($master->fresh());
+    $this->withToken($again)->postJson('/api/v1/2fa/recovery', ['recovery_code' => 'ABCD-EFGH'])->assertStatus(401);
+});
+
+it('admin:reset-2fa zera o 2FA, derruba as sessões e registra', function () {
+    $master = makeMaster();
+    $token = fullToken($master);
+
+    $this->artisan('admin:reset-2fa', ['email' => 'master@example.com', '--force' => true])->assertSuccessful();
+
+    $master->refresh();
+    expect($master->two_factor_enabled)->toBeFalse()->and($master->two_factor_secret)->toBeNull()->and($master->tokens()->count())->toBe(0);
+    expect(AdminAuditLog::where('action', 'cli.reset_2fa')->exists())->toBeTrue();
+    $this->withToken($token)->getJson('/api/v1/admin/overview')->assertStatus(401);
+});
+
+it('admin:reset-2fa recusa e-mail que não é de master', function () {
+    makeMaster();
+    User::factory()->create(['email' => 'comum@example.com']);
+    $this->artisan('admin:reset-2fa', ['email' => 'comum@example.com', '--force' => true])->assertFailed();
+    expect(User::firstWhere('email', 'comum@example.com')->is_admin)->toBeFalse();
+});
