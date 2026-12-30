@@ -224,3 +224,4 @@ label, .panel-heading h2, h2, h3 { color: var(--ink); }
 .auth-box .form-actions .button { width: 100%; }
 .auth-box > p, .auth-box .auth-foot { text-align: center; color: var(--muted) !important; font-size: var(--fs-xs) !important; margin: 0 !important; }
 .auth-box .text-link { justify-self: center; }
+.notice.fiscal-fallback { background: color-mix(in srgb, var(--c3) 18%, var(--card)); }

@@ -93,7 +93,14 @@ final class DasService
                 'exceeded' => $accumulated > $limit,
             ],
             'months' => $months,
-            'values_to_confirm' => true,
+            'values_to_confirm' => $config->confirmed_at === null || $config->fallback_for !== null,
+            'fiscal' => [
+                'year_used' => $config->year,
+                'confirmed' => $config->confirmed_at !== null,
+                'notice' => $config->fallback_for
+                    ? "Os valores de {$year} ainda não foram publicados no app. Usamos os de {$config->year} até a atualização; confira com a Receita."
+                    : ($config->confirmed_at ? null : "Valores de {$year} a confirmar com a Receita."),
+            ],
         ];
     }
 
@@ -145,10 +152,13 @@ final class DasService
 
     private function config(int $year): FiscalConfig
     {
-        $config = FiscalConfig::firstWhere('year', $year);
+        $config = FiscalConfig::forYear($year);
         if (! $config) {
-            report(new \RuntimeException("fiscal_config sem valores para {$year}: rode o FiscalConfigSeeder ou cadastre o ano."));
-            throw new HttpException(503, "Os valores fiscais de {$year} ainda não foram configurados.");
+            report(new \RuntimeException("fiscal_config vazia: rode o FiscalConfigSeeder."));
+            throw new HttpException(503, 'Os valores fiscais ainda não foram configurados.');
+        }
+        if ($config->fallback_for) {
+            report(new \RuntimeException("fiscal_config sem {$year}: usando {$config->year} até alguém cadastrar e confirmar."));
         }
 
         return $config;

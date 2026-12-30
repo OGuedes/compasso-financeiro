@@ -11,7 +11,9 @@ class FiscalConfigSeeder extends Seeder
     public function run(): void
     {
         foreach (config('fiscal.defaults') as $year => $values) {
-            FiscalConfig::firstOrCreate(['year' => $year], $values);
+            $confirmed = (bool) ($values['confirmed'] ?? false);
+            unset($values['confirmed']);
+            FiscalConfig::firstOrCreate(['year' => $year], $values + ['confirmed_at' => $confirmed ? now() : null]);
         }
     }
 }

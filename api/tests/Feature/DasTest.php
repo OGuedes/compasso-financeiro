@@ -59,10 +59,33 @@ it('usa os valores do ano na tabela (muda a config, muda a estimativa)', functio
         ->assertJsonPath('das.estimated_das_cents', 10500);
 });
 
-it('ano sem configuração fiscal responde erro de configuração', function () {
+it('ano sem configuração fiscal usa o ano anterior e avisa que está a confirmar', function () {
     [, $headers] = dasActor();
 
-    $this->withHeaders($headers)->postJson('/api/v1/pj/revenue', ['month_reference' => '2027-01', 'revenue_cents' => 1000])->assertStatus(503);
+    $this->withHeaders($headers)->postJson('/api/v1/pj/revenue', ['month_reference' => '2027-01', 'revenue_cents' => 1000])->assertSuccessful();
+    $this->withHeaders($headers)->getJson('/api/v1/pj/das?year=2027')->assertOk()
+        ->assertJsonPath('values_to_confirm', true)
+        ->assertJsonPath('fiscal.year_used', 2026)
+        ->assertJsonPath('limit.annual_limit_cents', 8100000);
+});
+
+it('ano confirmado não pede confirmação; ano sem confirmação pede', function () {
+    [, $headers] = dasActor();
+    FiscalConfig::where('year', 2026)->update(['confirmed_at' => now()]);
+    FiscalConfig::create(['year' => 2025, 'minimum_wage_cents' => 140000, 'mei_inss_percent' => '5.00', 'mei_icms_cents' => 100,
+        'mei_iss_cents' => 500, 'mei_annual_limit_cents' => 8100000, 'limit_alert_percent' => 80, 'das_due_day' => 20]);
+
+    $this->withHeaders($headers)->getJson('/api/v1/pj/das?year=2026')->assertJsonPath('values_to_confirm', false)->assertJsonPath('fiscal.notice', null);
+    $this->withHeaders($headers)->getJson('/api/v1/pj/das?year=2025')->assertJsonPath('values_to_confirm', true)->assertJsonPath('fiscal.confirmed', false);
+});
+
+it('fiscal:check avisa em dezembro quando o próximo ano falta', function () {
+    FiscalConfig::where('year', 2026)->update(['confirmed_at' => now()]);
+    $this->travelTo('2026-12-05 09:00:00');
+    $this->artisan('fiscal:check')->expectsOutputToContain('Valores fiscais de 2027 não cadastrados')->assertSuccessful();
+
+    $this->travelTo('2026-06-05 09:00:00');
+    $this->artisan('fiscal:check')->expectsOutput('Valores fiscais em dia.')->assertSuccessful();
 });
 
 it('mesmo mês atualiza o faturamento (upsert) e recusa valor negativo', function () {

@@ -21,6 +21,7 @@ return [
             'das_due_day' => 20,
         ],
         2026 => [
+            'confirmed' => true, // D22
             'minimum_wage_cents' => 162100, // confirmado (D22)
             'mei_inss_percent' => '5.00',
             'mei_icms_cents' => 100,

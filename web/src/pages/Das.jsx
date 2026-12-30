@@ -107,6 +107,9 @@ export default function Das() {
       <PageHeader title="DAS e faturamento" description="Lance o faturamento do mês, acompanhe a DAS e o limite anual do MEI." />
       {notice && <div className="notice" role="status"><Check size={17} />{notice}</div>}
       {error && <ErrorState message={error} onRetry={load} />}
+      {data?.fiscal && data.fiscal.year_used !== data.year && (
+        <div className="notice fiscal-fallback" role="status"><AlertTriangle size={17} />{data.fiscal.notice}</div>
+      )}
       {data && (
         <>
           {limit.alert && (
@@ -139,7 +142,7 @@ export default function Das() {
                   <span>DAS estimada por mês em {year}</span>
                   <strong>{moneyFromCents(estimate.total_cents)}</strong>
                   <small>INSS {moneyFromCents(estimate.inss_cents)}{estimate.icms_cents ? ` · ICMS ${moneyFromCents(estimate.icms_cents)}` : ''}{estimate.iss_cents ? ` · ISS ${moneyFromCents(estimate.iss_cents)}` : ''}</small>
-                  <small className="das-confirm">Valores de {year} a confirmar com a Receita. A guia oficial sai no PGMEI.</small>
+                  <small className="das-confirm">{data.fiscal?.notice ? `${data.fiscal.notice} ` : ''}A guia oficial sai no PGMEI.</small>
                 </div>
               )}
               <div className="limit-meter" aria-label="Uso do limite anual do MEI">
