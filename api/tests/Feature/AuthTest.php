@@ -39,7 +39,7 @@ it('não permite cadastro com e-mail duplicado', function () {
         'name' => 'Maria',
         'email' => 'maria@example.com',
         'password' => 'senha1234',
-    ])->assertStatus(422);
+    ])->assertStatus(409);
 });
 
 it('rejeita login com senha incorreta', function () {
@@ -196,4 +196,11 @@ it('logout revoga o token', function () {
 
     asToken($this, $token)->postJson('/api/v1/logout')->assertNoContent();
     asToken($this, $token)->getJson('/api/v1/me')->assertStatus(401);
+});
+
+it('cadastro com e-mail já existente responde 409', function () {
+    User::factory()->create(['email' => 'repetido@example.com']);
+
+    $this->postJson('/api/v1/register', ['name' => 'Outra', 'email' => 'Repetido@example.com', 'password' => 'senha1234', 'password_confirmation' => 'senha1234'])
+        ->assertStatus(409)->assertJsonPath('error.message', 'Este e-mail já está cadastrado.');
 });

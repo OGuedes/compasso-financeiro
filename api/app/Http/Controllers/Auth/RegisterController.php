@@ -12,6 +12,11 @@ class RegisterController extends Controller
 {
     public function store(RegisterRequest $request)
     {
+        // Spec 1.1: e-mail já cadastrado responde 409 (conflito), não 422.
+        if (User::whereRaw('lower(email) = ?', [mb_strtolower($request->validated('email'))])->exists()) {
+            return response()->json(['error' => ['message' => 'Este e-mail já está cadastrado.']], 409);
+        }
+
         $user = User::create([
             'name' => $request->validated('name'),
             'email' => $request->validated('email'),
