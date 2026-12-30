@@ -194,3 +194,16 @@ label, .panel-heading h2, h2, h3 { color: var(--ink); }
 .v2-months-grid button:hover { background: var(--soft2); } .v2-months-grid button:active { transform: scale(.94); }
 .v2-months-grid button.now { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .v2-months-grid button.on { background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 80%, #fff), color-mix(in srgb, var(--accent) 80%, #000)); color: #fff; box-shadow: none; }
+
+/* importar extrato */
+.import-drop { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 44px 24px; max-width: 760px; box-shadow: var(--shadow), inset 0 0 0 2px var(--line); }
+.import-drop.on { box-shadow: var(--shadow), inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
+.import-drop h2 { margin: 0; font-size: var(--fs-xl); } .import-drop p { margin: 0; color: var(--ink-2); }
+.import-drop small { color: var(--muted); font-size: var(--fs-xs); }
+.import-icon { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 80%, #fff), color-mix(in srgb, var(--accent) 80%, #000)); }
+.import-toolbar { display: flex; justify-content: space-between; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+.import-toolbar h2 { margin: 0; font-size: var(--fs-xl); word-break: break-all; }
+.import-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.import-table select { min-height: 38px; padding: 0 10px; font-size: var(--fs-sm); max-width: 180px; }
+.import-table .neg { color: var(--down); } .import-table .pos { color: var(--up); }
+.muted { color: var(--muted); }

@@ -7,6 +7,7 @@ import { ProfileToolsProvider, useHasTool, useProfileTools } from './context/Pro
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Expenses = lazy(() => import('./pages/Expenses'))
 const Purchases = lazy(() => import('./pages/Purchases'))
+const StatementImport = lazy(() => import('./pages/StatementImport'))
 const IncomeGoal = lazy(() => import('./pages/IncomeGoal'))
 const Debts = lazy(() => import('./pages/Debts'))
 const IrAssets = lazy(() => import('./pages/IrAssets'))
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/" element={<Dashboard />} />
             <Route path="gastos" element={<Expenses />} />
             <Route path="compras" element={<Purchases />} />
+            <Route path="importar" element={<StatementImport />} />
             <Route path="renda-meta" element={<IncomeGoal />} />
             <Route path="dividas" element={<Debts />} />
             <Route path="ir/bens" element={<RequireTool tool="ir"><IrAssets /></RequireTool>} />

@@ -15,6 +15,7 @@ use App\Http\Controllers\Ir\IrAssetController;
 use App\Http\Controllers\Ir\IrDeductibleController;
 use App\Http\Controllers\Pj\DasController;
 use App\Http\Controllers\Onboarding\OnboardingController;
+use App\Http\Controllers\Import\StatementImportController;
 use App\Http\Controllers\Purchase\PurchaseController;
 use App\Http\Controllers\Profile\ProfileController;
 use App\Http\Controllers\SavingsGoal\SavingsGoalController;
@@ -94,6 +95,10 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/attachments', [AttachmentController::class, 'store']);
         Route::get('/attachments/{id}/download', [AttachmentController::class, 'download']);
+
+        // Importação manual de extrato (OFX/CSV), sem integração paga (D24)
+        Route::post('/imports/preview', [StatementImportController::class, 'preview']);
+        Route::post('/imports', [StatementImportController::class, 'store']);
 
         // Primeiro acesso e ferramentas do perfil ativo
         Route::get('/onboarding', [OnboardingController::class, 'show']);

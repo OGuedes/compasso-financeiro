@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { BarChart3, Building2, ChevronLeft, ChevronRight, Compass, CreditCard, FileHeart, HandCoins, House, Landmark, LogOut, Moon, ReceiptText, Search, Settings, Sun, Users } from 'lucide-react'
+import { BarChart3, Building2, ChevronLeft, ChevronRight, Compass, CreditCard, FileHeart, HandCoins, House, Landmark, LogOut, Moon, ReceiptText, Search, Settings, Sun, Upload, Users } from 'lucide-react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useMonth } from '../context/MonthContext'
 import { usePrefs } from '../context/PrefsContext'
@@ -11,6 +11,7 @@ const navigation = [
   { to: '/', label: 'Visão geral', icon: BarChart3 },
   { to: '/gastos', label: 'Gastos fixos', icon: ReceiptText },
   { to: '/compras', label: 'Compras', icon: CreditCard },
+  { to: '/importar', label: 'Importar extrato', icon: Upload },
   { to: '/renda-meta', label: 'Renda e meta', icon: Landmark },
   { to: '/dividas', label: 'Dívidas', icon: HandCoins },
   { to: '/ir/bens', label: 'Meus bens', icon: House, tool: 'ir', sep: true },
