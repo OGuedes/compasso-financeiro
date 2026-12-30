@@ -13,6 +13,9 @@ class EnsureTwoFactor
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
+        if ($user?->blocked_at) {
+            return response()->json(['error' => ['message' => 'Esta conta está bloqueada. Fale com o suporte.']], 403);
+        }
 
         if ($user && $user->isTwoFactorEnabled() && TwoFactorTokens::isFull($user->currentAccessToken())) {
             return $next($request);

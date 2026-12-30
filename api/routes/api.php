@@ -3,6 +3,7 @@
 use App\Http\Controllers\Attachment\AttachmentController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AdminUserDataController;
 use App\Http\Controllers\Auth\DeviceController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -60,6 +61,12 @@ Route::prefix('v1')->group(function () {
             Route::put('/fiscal/{year}', [AdminController::class, 'fiscalUpdate'])->whereNumber('year');
             Route::post('/fiscal/{year}/confirm', [AdminController::class, 'fiscalConfirm'])->whereNumber('year');
             Route::get('/audit', [AdminController::class, 'audit']);
+            Route::post('/users/{user}/block', [AdminController::class, 'block']);
+            Route::post('/users/{user}/unblock', [AdminController::class, 'unblock']);
+            Route::post('/users/{user}/reset-2fa', [AdminController::class, 'resetTwoFactor']);
+            Route::post('/users/{user}/revoke-sessions', [AdminController::class, 'revokeSessions']);
+            Route::get('/users/{user}', [AdminUserDataController::class, 'show']);
+            Route::post('/users/{user}/profiles/{profile}/view', [AdminUserDataController::class, 'view']);
         });
     });
 

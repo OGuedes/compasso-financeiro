@@ -35,6 +35,7 @@ class User extends Authenticatable
             'remembers_2fa_until' => 'datetime',
             'two_factor_enabled' => 'boolean',
             'is_admin' => 'boolean',
+            'blocked_at' => 'datetime',
         ];
     }
 

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { BarChart3, Building2, ChevronLeft, ChevronRight, Compass, CreditCard, FileHeart, HandCoins, House, Landmark, LogOut, Moon, ReceiptText, Search, Settings, Sun, Upload, Users } from 'lucide-react'
+import { BarChart3, Building2, ChevronLeft, ChevronRight, Compass, CreditCard, FileHeart, HandCoins, House, Landmark, LogOut, Moon, ReceiptText, Search, Settings, ShieldCheck, Sun, Upload, Users } from 'lucide-react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useMonth } from '../context/MonthContext'
 import { usePrefs } from '../context/PrefsContext'
@@ -171,8 +171,10 @@ function AppShell({ children }) {
 
   async function logout() {
     try { await apiLogout() } catch { /* sessão já expirada */ }
-    clearSession(); navigate('/login')
+    const wasAdmin = localStorage.getItem('compasso_admin_login') === '1'
+    clearSession(); localStorage.removeItem('compasso_admin_login'); navigate(wasAdmin ? '/admin' : '/login')
   }
+  const isAdmin = localStorage.getItem('compasso_admin_login') === '1'
 
   return (
     <div className="v2-app">
@@ -224,6 +226,7 @@ function AppShell({ children }) {
             <h4>Sua conta</h4>
             <button className="it" style={{ '--i': 0 }} onClick={() => { setMenu(null); navigate('/configuracoes') }}><Settings size={18} />Configurações e visual</button>
             <button className="it" style={{ '--i': 1 }} onClick={() => { setMenu(null); navigate('/perfis') }}><Users size={18} />Perfis</button>
+            {isAdmin && <button className="it" style={{ '--i': 2 }} onClick={() => { setMenu(null); navigate('/admin/painel') }}><ShieldCheck size={18} />Administração</button>}
             <hr />
             <button className="it danger" style={{ '--i': 2 }} onClick={logout}><LogOut size={18} />Sair</button>
           </>)}

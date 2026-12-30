@@ -525,7 +525,7 @@ Fonte de verdade: `specs/00-briefing-decisões.md` (grafo 1.1 a 1.12), `specs/20
 - T-104: Apps Android/Windows como cascas online — etapa 1.11 (apenas web no protótipo).
 - T-105: Cobrança/planos — etapa 4.
 - T-106: CI, deploy VPS — fora do protótipo.
-- T-107: Admin master — **primeira versão feita (D27)**: login GitHub/Google + 2FA, avisos, valores fiscais, lista de usuários e registro de ações. Falta: tela do registro de ações, e decidir com o dono se algum dia o master abre dados de um usuário (exigiria consentimento e termos de uso).
+- T-107: Admin master — **feito (D27, D28)**: login GitHub/Google + 2FA, avisos, valores fiscais, usuários (bloquear, zerar 2FA, encerrar sessões), leitura dos lançamentos com motivo, uso do app normal e tela do registro de ações. Pendente ligado à T-101: incluir o acesso do administrador nos termos de uso e na política de privacidade antes de usuários reais.
 
 ---
 

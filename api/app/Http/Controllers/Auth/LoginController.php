@@ -20,6 +20,10 @@ class LoginController extends Controller
             ], 401);
         }
 
+        if ($user->blocked_at) {
+            return response()->json(['error' => ['message' => 'Esta conta está bloqueada. Fale com o suporte.']], 403);
+        }
+
         // O master só entra pelo login do admin (GitHub/Google + 2FA).
         if ($user->is_admin) {
             return response()->json(['error' => ['message' => 'Use o login do admin.']], 403);

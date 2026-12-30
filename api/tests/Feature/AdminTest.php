@@ -81,7 +81,7 @@ it('master não entra por senha e não ganha aparelho confiável', function () {
     $this->postJson('/api/v1/login', ['email' => 'm@x.com', 'password' => 'senha-forte-123'])->assertStatus(403);
 });
 
-it('usuário comum não acessa o painel e master vê usuários sem dados financeiros', function () {
+it('usuário comum não acessa o painel e master lista usuários sem valores na listagem', function () {
     $comum = User::factory()->create();
     $this->withToken(fullToken($comum))->getJson('/api/v1/admin/overview')->assertStatus(403);
 
@@ -92,7 +92,7 @@ it('usuário comum não acessa o painel e master vê usuários sem dados finance
 
     $r = $this->withToken($token)->getJson('/api/v1/admin/users')->assertOk();
     expect($r->json('meta.total'))->toBe(1)
-        ->and(array_keys($r->json('data.0')))->toEqual(['id', 'name', 'email', 'email_verified', 'two_factor_enabled', 'profiles_pf', 'profiles_pj', 'created_at']);
+        ->and(array_keys($r->json('data.0')))->toEqual(['id', 'name', 'email', 'email_verified', 'two_factor_enabled', 'profiles_pf', 'profiles_pj', 'blocked', 'created_at']);
     expect(AdminAuditLog::where('action', 'users.list')->exists())->toBeTrue();
 });
 
@@ -162,4 +162,80 @@ it('admin:reset-2fa recusa e-mail que não é de master', function () {
     User::factory()->create(['email' => 'comum@example.com']);
     $this->artisan('admin:reset-2fa', ['email' => 'comum@example.com', '--force' => true])->assertFailed();
     expect(User::firstWhere('email', 'comum@example.com')->is_admin)->toBeFalse();
+});
+
+function masterHeaders(): array
+{
+    return ['Authorization' => 'Bearer ' . fullToken(makeMaster())];
+}
+
+function userWithExpense(): array
+{
+    $user = User::factory()->create(['email' => 'cliente@example.com']);
+    $profile = \App\Models\Profile::create(['user_id' => $user->id, 'type' => 'pf', 'name' => 'Pessoal', 'cpf' => '529.982.247-25']);
+    app()->instance('current_profile_id', $profile->id);
+    \App\Models\Expense::create(['name' => 'Aluguel', 'amount_cents' => 150000, 'month_reference' => '2026-12', 'due_day' => 5, 'paid' => false]);
+    app()->forgetInstance('current_profile_id');
+
+    return [$user, $profile];
+}
+
+it('master vê lançamentos de um usuário só com motivo, e o acesso fica registrado', function () {
+    [$user, $profile] = userWithExpense();
+    $h = masterHeaders();
+
+    $this->withHeaders($h)->getJson("/api/v1/admin/users/{$user->id}")->assertOk()->assertJsonPath('profiles.0.name', 'Pessoal');
+    $this->withHeaders($h)->postJson("/api/v1/admin/users/{$user->id}/profiles/{$profile->id}/view", ['mes' => '2026-12'])->assertStatus(422);
+
+    $r = $this->withHeaders($h)->postJson("/api/v1/admin/users/{$user->id}/profiles/{$profile->id}/view", ['mes' => '2026-12', 'reason' => 'Usuário pediu ajuda no suporte'])->assertOk();
+    expect($r->json('expenses.0.nome'))->toBe('Aluguel')->and($r->json('read_only'))->toBeTrue();
+    $log = AdminAuditLog::where('action', 'user.view_data')->first();
+    expect($log->meta['reason'])->toBe('Usuário pediu ajuda no suporte')->and($log->meta['profile_id'])->toBe($profile->id);
+});
+
+it('perfil de outro usuário não abre pela rota de um usuário', function () {
+    [, $profile] = userWithExpense();
+    $outro = User::factory()->create();
+    $this->withHeaders(masterHeaders())->postJson("/api/v1/admin/users/{$outro->id}/profiles/{$profile->id}/view", ['mes' => '2026-12', 'reason' => 'Teste de isolamento'])->assertStatus(404);
+});
+
+it('bloquear derruba as sessões, impede o login e desbloquear devolve o acesso', function () {
+    $user = User::factory()->create(['email' => 'b@example.com', 'password' => 'senha-forte-123']);
+    $userToken = fullToken($user);
+    $h = masterHeaders();
+
+    $this->withHeaders($h)->postJson("/api/v1/admin/users/{$user->id}/block")->assertOk();
+    expect($user->tokens()->count())->toBe(0);
+    $this->app['auth']->forgetGuards();
+    $this->withToken($userToken)->getJson('/api/v1/profiles')->assertStatus(401);
+    $this->postJson('/api/v1/login', ['email' => 'b@example.com', 'password' => 'senha-forte-123'])->assertStatus(403);
+
+    $this->withHeaders($h)->postJson("/api/v1/admin/users/{$user->id}/unblock")->assertOk();
+    $this->postJson('/api/v1/login', ['email' => 'b@example.com', 'password' => 'senha-forte-123'])->assertOk();
+    expect(AdminAuditLog::pluck('action')->all())->toContain('user.block', 'user.unblock');
+});
+
+it('master zera o 2FA de um usuário e não mexe em outro master', function () {
+    $user = User::factory()->create();
+    fullToken($user);
+    $h = masterHeaders();
+
+    $this->withHeaders($h)->postJson("/api/v1/admin/users/{$user->id}/reset-2fa")->assertOk();
+    expect($user->fresh()->two_factor_enabled)->toBeFalse()->and($user->tokens()->count())->toBe(0);
+
+    $outroMaster = User::factory()->create();
+    $outroMaster->forceFill(['is_admin' => true])->save();
+    $this->withHeaders($h)->postJson("/api/v1/admin/users/{$outroMaster->id}/block")->assertStatus(403);
+});
+
+it('master usa o app normal com os próprios perfis', function () {
+    $h = masterHeaders();
+    $this->withHeaders($h)->postJson('/api/v1/profiles', ['type' => 'pf', 'name' => 'Minhas finanças', 'cpf' => '529.982.247-25'])->assertSuccessful();
+    $this->withHeaders($h)->getJson('/api/v1/profiles')->assertOk()->assertJsonFragment(['name' => 'Minhas finanças']);
+});
+
+it('registro de ações é paginado e filtra por tipo', function () {
+    $h = masterHeaders();
+    $this->withHeaders($h)->getJson('/api/v1/admin/users')->assertOk();
+    $this->withHeaders($h)->getJson('/api/v1/admin/audit?action=users')->assertOk()->assertJsonPath('data.0.action', 'users.list')->assertJsonPath('meta.page', 1);
 });

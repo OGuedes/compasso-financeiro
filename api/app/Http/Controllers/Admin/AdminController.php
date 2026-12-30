@@ -40,7 +40,7 @@ class AdminController extends Controller
                 'profiles as profiles_pj' => fn ($p) => $p->withoutGlobalScopes()->where('type', 'pj'),
             ])
             ->latest()
-            ->paginate(50, ['id', 'name', 'email', 'email_verified_at', 'two_factor_enabled', 'created_at']);
+            ->paginate(50, ['id', 'name', 'email', 'email_verified_at', 'two_factor_enabled', 'blocked_at', 'created_at']);
 
         AdminAuditLog::record($request, 'users.list', null, array_filter(['q' => $q, 'page' => $page->currentPage()]));
 
@@ -53,10 +53,61 @@ class AdminController extends Controller
                 'two_factor_enabled' => (bool) $u->two_factor_enabled,
                 'profiles_pf' => $u->profiles_pf,
                 'profiles_pj' => $u->profiles_pj,
+                'blocked' => $u->blocked_at !== null,
                 'created_at' => $u->created_at?->toIso8601String(),
             ]),
             'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'last_page' => $page->lastPage()],
         ]);
+    }
+
+    /** Ações sobre a conta (D28). Nunca sobre outro master. */
+    public function block(Request $request, User $user)
+    {
+        $this->assertManageable($user);
+        $user->forceFill(['blocked_at' => now()])->save();
+        $user->tokens()->delete();
+        $user->devices()->delete();
+        AdminAuditLog::record($request, 'user.block', (string) $user->id, ['email' => $user->email]);
+
+        return response()->json(['blocked' => true]);
+    }
+
+    public function unblock(Request $request, User $user)
+    {
+        $this->assertManageable($user);
+        $user->forceFill(['blocked_at' => null])->save();
+        AdminAuditLog::record($request, 'user.unblock', (string) $user->id, ['email' => $user->email]);
+
+        return response()->json(['blocked' => false]);
+    }
+
+    public function resetTwoFactor(Request $request, User $user)
+    {
+        $this->assertManageable($user);
+        $user->forceFill(['two_factor_enabled' => false, 'two_factor_secret' => null, 'recovery_codes' => null])->save();
+        $user->tokens()->delete();
+        $user->devices()->delete();
+        AdminAuditLog::record($request, 'user.reset_2fa', (string) $user->id, ['email' => $user->email]);
+
+        return response()->json(['two_factor_enabled' => false]);
+    }
+
+    public function revokeSessions(Request $request, User $user)
+    {
+        $this->assertManageable($user);
+        $count = $user->tokens()->count();
+        $user->tokens()->delete();
+        $user->devices()->delete();
+        AdminAuditLog::record($request, 'user.revoke_sessions', (string) $user->id, ['email' => $user->email, 'sessions' => $count]);
+
+        return response()->json(['revoked' => $count]);
+    }
+
+    private function assertManageable(User $user): void
+    {
+        if ($user->is_admin) {
+            throw new \App\Core\HttpException(403, 'Contas de administrador não são gerenciadas por aqui.');
+        }
     }
 
     public function fiscalIndex()
@@ -101,9 +152,18 @@ class AdminController extends Controller
         return response()->json($this->presentFiscal($config));
     }
 
-    public function audit()
+    public function audit(Request $request)
     {
-        return response()->json(AdminAuditLog::latest('id')->limit(100)->get(['id', 'user_id', 'action', 'target', 'meta', 'ip', 'created_at']));
+        $action = (string) $request->query('action', '');
+        $page = AdminAuditLog::query()
+            ->when($action !== '', fn ($q) => $q->where('action', 'like', $action . '%'))
+            ->latest('id')
+            ->paginate(50, ['id', 'user_id', 'action', 'target', 'meta', 'ip', 'created_at']);
+
+        return response()->json([
+            'data' => $page->items(),
+            'meta' => ['total' => $page->total(), 'page' => $page->currentPage(), 'last_page' => $page->lastPage()],
+        ]);
     }
 
     private function presentFiscal(FiscalConfig $c): array

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { AlertTriangle, BadgeCheck, CheckCircle2, Github, LogOut, Search, ShieldCheck, Users } from 'lucide-react'
+import { AlertTriangle, AppWindow, BadgeCheck, ScrollText, CheckCircle2, Github, LogOut, Search, ShieldCheck, Users } from 'lucide-react'
 import api, { clearSession, startPendingSession } from '../services/api'
 import { moneyFromCents } from '../utils/format'
 import { ErrorState, LoadingState } from '../components/Feedback'
@@ -13,7 +13,7 @@ const ERRORS = {
 }
 
 /** Sessão do master vencida ou revogada: volta para a entrada pedindo login e 2FA de novo. */
-function useAdminGuard() {
+export function useAdminGuard() {
   const navigate = useNavigate()
   return useCallback((err) => {
     if (err?.response?.status !== 401 && err?.response?.status !== 403) return false
@@ -200,7 +200,11 @@ export function AdminPanel() {
     <div className="admin-panel">
       <header className="admin-head">
         <div><h1><ShieldCheck size={22} /> Administração</h1><p>{data.me.name} · sessão de 8 horas · cada ação fica registrada</p></div>
-        <button type="button" className="button ghost" onClick={exit}><LogOut size={16} /> Sair</button>
+        <div className="row">
+          <button type="button" className="button primary" onClick={() => navigate('/perfis')}><AppWindow size={16} /> Abrir o app</button>
+          <button type="button" className="button ghost" onClick={() => navigate('/admin/registro')}><ScrollText size={16} /> Registro</button>
+          <button type="button" className="button ghost" onClick={exit}><LogOut size={16} /> Sair</button>
+        </div>
       </header>
       {notice && <div className="notice" role="status"><CheckCircle2 size={17} />{notice}</div>}
 
@@ -227,21 +231,22 @@ export function AdminPanel() {
         </form>
         <div className="admin-scroll">
           <table className="admin-table">
-            <thead><tr><th>Nome</th><th>E-mail</th><th>2FA</th><th>Perfis</th><th>Desde</th></tr></thead>
+            <thead><tr><th>Nome</th><th>E-mail</th><th>2FA</th><th>Perfis</th><th>Situação</th><th>Desde</th></tr></thead>
             <tbody>
               {users?.data.map((u) => (
-                <tr key={u.id}>
-                  <td>{u.name}</td>
+                <tr key={u.id} className="clickable" onClick={() => navigate(`/admin/usuarios/${u.id}`)}>
+                  <td><button type="button" className="link-btn">{u.name}</button></td>
                   <td>{u.email}{!u.email_verified && <small className="warn"> não verificado</small>}</td>
                   <td>{u.two_factor_enabled ? <span className="ok">Ligado</span> : <span className="warn">Desligado</span>}</td>
                   <td>{u.profiles_pf} PF · {u.profiles_pj} MEI</td>
+                  <td>{u.blocked ? <span className="warn">Bloqueado</span> : 'Ativo'}</td>
                   <td>{new Date(u.created_at).toLocaleDateString('pt-BR')}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <small className="muted">Por LGPD, o painel não mostra lançamentos nem valores dos usuários.</small>
+        <small className="muted">Clique num usuário para gerenciar a conta. Abrir lançamentos pede motivo e fica registrado (LGPD).</small>
       </section>
     </div>
   )
