@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AlertCircle, ArrowRight, CheckCircle2, CreditCard, Landmark, PiggyBank, ReceiptText } from 'lucide-react'
+import { AlertCircle, ArrowRight, CheckCircle2, ChevronDown, CreditCard, Landmark, PiggyBank, ReceiptText } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useMonth } from '../context/MonthContext'
 import api from '../services/api'
-import { money, monthLabel } from '../utils/format'
+import { dateLabel, money, monthLabel } from '../utils/format'
 import { ErrorState, LoadingState } from '../components/Feedback'
 import '../styles/painel-v2.css'
 
@@ -40,6 +40,61 @@ function Title({ text }) {
 
 const percentOf = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0)
 
+/** Linha da divisão da renda: clicar abre os valores reais (itens do grupo ou a conta do saldo). */
+function SplitRow({ row, n, income, max, month, summary }) {
+  const [open, setOpen] = useState(false)
+  const [items, setItems] = useState(null)
+
+  async function toggle() {
+    const next = !open
+    setOpen(next)
+    if (next && items === null && (row.key === 'fixed' || row.key === 'purchases')) {
+      try {
+        const { data } = await api.get(row.key === 'fixed' ? '/expenses' : '/purchases', { params: { mes: month } })
+        setItems([...data].sort((a, b) => b.valor - a.valor))
+      } catch { setItems([]) }
+    }
+  }
+
+  return (
+    <div className={`split ${open ? 'open' : ''}`}>
+      <button type="button" className="r" style={{ '--n': n, '--bar': row.color }} aria-expanded={open} onClick={toggle}>
+        <i style={{ width: `${(Math.max(0, row.value) / max) * 100}%` }} />
+        <span className="dot" style={{ background: row.color }} /><span className="name">{row.name}</span>
+        <b>{money(row.value)} <small>· {percentOf(Math.max(0, row.value), income)}%</small></b>
+        <ChevronDown size={16} className="chev" />
+      </button>
+      {open && (
+        <div className="split-detail">
+          {(row.key === 'fixed' || row.key === 'purchases') && (
+            items === null ? <p className="muted">Carregando…</p>
+              : items.length === 0 ? <p className="muted">Nada lançado em {monthLabel(month)}.</p>
+              : <ul>{items.map((it) => (
+                <li key={it.id}>
+                  <span>{it.nome}<small>{row.key === 'fixed' ? `${it.pago ? 'Pago' : 'A pagar'}${it.dia_vencimento ? ` · dia ${it.dia_vencimento}` : ''}` : dateLabel(it.data)}{it.categoria_nome ? ` · ${it.categoria_nome}` : ''}</small></span>
+                  <b>{money(it.valor)}</b>
+                </li>
+              ))}</ul>
+          )}
+          {row.key === 'goal' && (
+            <p>Você separa <b>{String(summary.percentual_meta).replace('.', ',')}%</b> da renda: <b>{money(summary.valor_meta_economia)}</b> de {money(income)}.</p>
+          )}
+          {row.key === 'free' && (
+            <ul className="calc">
+              <li><span>Renda</span><b>{money(income)}</b></li>
+              <li><span>− Gastos fixos</span><b>{money(summary.total_gastos_fixos)}</b></li>
+              <li><span>− Compras</span><b>{money(summary.total_compras_eventuais)}</b></li>
+              <li><span>− Meta de economia</span><b>{money(summary.valor_meta_economia)}</b></li>
+              <li className="total"><span>= Saldo livre</span><b>{money(summary.saldo_disponivel)}</b></li>
+            </ul>
+          )}
+          <Link className="link" to={row.to}>{row.link ?? `Abrir ${row.name.toLowerCase()}`} <ArrowRight size={14} /></Link>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Dashboard() {
   const { month } = useMonth()
   const [summary, setSummary] = useState(null)
@@ -72,12 +127,12 @@ export default function Dashboard() {
     { to: '/renda-meta', icon: PiggyBank, label: 'Meta', value: s.valor_meta_economia, note: `${String(s.percentual_meta).replace('.', ',')}% da renda`, on: true },
   ]
   const destination = [
-    { name: 'Gastos fixos', value: s.total_gastos_fixos, color: '#416f83' },
-    { name: 'Compras', value: s.total_compras_eventuais, color: '#e17855' },
-    { name: 'Meta de economia', value: s.valor_meta_economia, color: '#d6a735' },
-    { name: 'Saldo livre', value: Math.max(0, s.saldo_disponivel), color: '#1f7a62' },
+    { key: 'fixed', name: 'Gastos fixos', value: s.total_gastos_fixos, color: '#416f83', to: '/gastos' },
+    { key: 'purchases', name: 'Compras', value: s.total_compras_eventuais, color: '#e17855', to: '/compras' },
+    { key: 'goal', name: 'Meta de economia', value: s.valor_meta_economia, color: '#d6a735', to: '/renda-meta', link: 'Ajustar a meta' },
+    { key: 'free', name: 'Saldo livre', value: s.saldo_disponivel, color: '#1f7a62', to: '/renda-meta', link: 'Ajustar renda e meta' },
   ]
-  const maxDestination = Math.max(1, ...destination.map((d) => d.value))
+  const maxDestination = Math.max(1, ...destination.map((d) => Math.max(0, d.value)))
   const categories = s.gastos_por_categoria.slice(0, 6)
   const maxCategory = Math.max(1, ...categories.map((c) => c.total))
   const negative = s.saldo_disponivel < 0
@@ -93,7 +148,7 @@ export default function Dashboard() {
         <div className="ov">
           <div className="rv">
             <p className="hello">{hello()}! Este é o seu saldo livre</p>
-            <div className={`huge ${negative ? 'neg' : ''}`}><span><CountUp cents={s.saldo_disponivel} /></span><small>depois de gastos e da meta</small></div>
+            <div className="huge"><span><CountUp cents={s.saldo_disponivel} /></span><small>depois de gastos e da meta</small></div>
             <div className="vs">
               <span className={`chg ${negative ? 'down' : 'up'}`}>{negative ? 'Estourado' : `${percentOf(s.saldo_disponivel, income)}% da renda`}</span>
               {income === 0 ? 'Cadastre a renda do mês para ver a proporção.' : `de ${money(income)} recebidos`}
@@ -113,11 +168,7 @@ export default function Dashboard() {
         <div className="head rv" style={{ '--i': 4 }}><div><h2>Para onde vai a renda</h2><span className="sub">Como {money(income)} se dividem neste mês</span></div></div>
         <div className="hb">
           {destination.map((d, n) => (
-            <div key={d.name} className="r" style={{ '--n': n, '--bar': d.color }}>
-              <i style={{ width: `${(d.value / maxDestination) * 100}%` }} />
-              <span className="dot" style={{ background: d.color }} /><span className="name">{d.name}</span>
-              <b>{money(d.value)} <small style={{ color: 'var(--muted2)', fontWeight: 500 }}>· {percentOf(d.value, income)}%</small></b>
-            </div>
+            <SplitRow key={d.key} row={d} n={n} income={income} max={maxDestination} month={month} summary={s} />
           ))}
         </div>
       </article>

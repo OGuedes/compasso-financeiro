@@ -89,3 +89,22 @@
 @media (prefers-reduced-motion: reduce) {
   .pv2 *, .pv2 *::after { animation: none !important; transition: none !important; }
 }
+
+/* divisão da renda clicável */
+.pv2 .split { border-radius: 12px; transition: background .25s; }
+.pv2 .split.open { background: var(--soft); }
+.pv2 .hb button.r { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: transform .25s var(--spring); }
+.pv2 .hb button.r:hover { transform: translateX(2px); }
+.pv2 .hb button.r small { color: var(--muted2); font-weight: 500; }
+.pv2 .hb .chev { flex-shrink: 0; color: var(--muted); transition: transform .35s var(--spring); }
+.pv2 .split.open .chev { transform: rotate(180deg); }
+.pv2 .split-detail { padding: 4px 14px 14px 31px; display: grid; gap: 10px; font-size: 14px; animation: pv2-rise .4s var(--ease) both; }
+.pv2 .split-detail p { margin: 0; color: var(--ink-2); }
+.pv2 .split-detail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pv2 .split-detail li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.pv2 .split-detail li:first-child { border-top: 0; }
+.pv2 .split-detail li span { min-width: 0; }
+.pv2 .split-detail li small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.pv2 .split-detail li b { white-space: nowrap; font-weight: 650; }
+.pv2 .split-detail .calc li.total { border-top: 1.5px solid var(--ink); font-weight: 700; }
+.pv2 .split-detail .link { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--accent); text-decoration: none; }
